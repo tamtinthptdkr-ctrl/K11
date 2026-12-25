@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Tin học 11 – Kết nối tri thức | Thư viện bài học tương tác</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Be Vietnam Pro', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #0b132b 0%, #162447 52%, #1d4ed8 100%);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold text-base flex items-center justify-center shadow-sm group-hover:bg-blue-700 transition">
+          11
+        </div>
+        <div>
+          <div class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Tin học 11 – KNTT</div>
+          <div class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Định hướng Tin học ứng dụng</div>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a id="headerQuickBtn" href="Bai 16 tin 11.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+          <span id="headerQuickText">✨ Học nhanh Bài 16</span>
+        </a>
+        <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 font-semibold text-xs border border-blue-100" title="Tự động kiểm tra bài mới mỗi 30 giây">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="publishedCountBadge">1/31 bài đã mở</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Hero Banner -->
+    <section class="hero-gradient rounded-3xl p-6 sm:p-8 lg:p-10 text-white shadow-xl relative overflow-hidden">
+      <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-blue-400/10 blur-2xl pointer-events-none"></div>
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        <!-- Left Intro & Search -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wide uppercase text-blue-100">
+            <span>📚 Sách giáo khoa Kết nối tri thức với cuộc sống</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl lg:text-[40px] font-extrabold leading-tight tracking-tight">
+            Khám phá thế giới <span class="text-amber-400">Tin học 11</span> trực quan &amp; sinh động
+          </h1>
+
+          <p class="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
+            Tổng hợp đầy đủ 7 chủ đề và 31 bài học theo chương trình GDPT 2018 (Định hướng Tin học ứng dụng). Tích hợp mô phỏng trực quan, trò chơi Rubik 3D giải mã và phòng thực hành tương tác ngay trên trình duyệt.
+          </p>
+
+          <!-- Search Box -->
+          <div class="pt-1 max-w-xl">
+            <div class="relative flex items-center">
+              <span class="absolute left-4 text-slate-400 text-base pointer-events-none">🔍</span>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Tìm tên bài, số bài (ví dụ: Bài 16, quản trị CSDL, SQL, MySQL...)"
+                class="w-full pl-11 pr-24 py-3.5 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-md focus:outline-none focus:ring-4 focus:ring-amber-400/40"
+              />
+              <button
+                id="clearSearchBtn"
+                type="button"
+                class="hidden absolute right-3 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition"
+              >
+                Xóa tìm kiếm
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Featured Card -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 space-y-4 shadow-lg">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider">
+                Mới cập nhật
+              </span>
+              <span id="featuredTopicBadge" class="text-xs font-semibold text-blue-100">Chủ đề 5</span>
+            </div>
+
+            <div class="space-y-2">
+              <h2 id="featuredTitle" class="text-xl sm:text-2xl font-bold text-white leading-snug">
+                Bài 16. Công việc quản trị cơ sở dữ liệu
+              </h2>
+              <p id="featuredDesc" class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+                Khám phá nhiệm vụ, phẩm chất, năng lực của nhà quản trị CSDL, trò chơi Rubik 3D giải mã và thực hành tình huống hướng nghiệp.
+              </p>
+            </div>
+
+            <div id="featuredQuickLinks" class="pt-2 grid grid-cols-1 gap-2.5">
+              <a href="Bai 16 tin 11.html" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-center font-bold text-xs sm:text-sm shadow transition">
+                Mở Bài 16 ngay →
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Topic Filter Bar -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Lọc theo chủ đề</h2>
+        <span id="lessonCounter" class="text-xs font-bold text-blue-600">Hiển thị 31/31 bài học</span>
+      </div>
+
+      <div id="topicFilters" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- Lesson Grid -->
+    <section>
+      <div id="lessonGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
+        <div class="text-4xl">🔎</div>
+        <h3 class="text-lg font-bold text-slate-900">Không tìm thấy bài học phù hợp</h3>
+        <p class="text-sm text-slate-500 max-w-md mx-auto">
+          Hãy thử tìm với từ khóa khác hoặc nhấn nút bên dưới để xem tất cả bài học.
+        </p>
+        <div class="pt-2">
+          <button id="resetAllBtn" type="button" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+            Xem tất cả 31 bài học
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal for Lessons Under Development -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">
+        🛠
+      </div>
+      <div class="space-y-1">
+        <div id="modalTopic" class="text-xs font-bold uppercase tracking-wider text-blue-600">Chủ đề</div>
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Tên bài học</h3>
+      </div>
+      <p id="modalBodyText" class="text-sm text-slate-600 leading-relaxed">
+        Bài học tương tác này đang được biên soạn. Bạn có thể trải nghiệm ngay bài học mới nhất đã xuất bản bên dưới.
+      </p>
+      <div class="pt-2 flex flex-wrap items-center justify-end gap-2.5">
+        <button id="closeModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          Đóng lại
+        </button>
+        <a id="modalLatestLink" href="Bai 16 tin 11.html" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+          Mở Bài 16 ngay →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="liveToast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-xs sm:text-sm font-medium">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+    <span id="liveToastText">Đã tự động cập nhật bài học mới!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="font-semibold text-slate-700">Tin học 11 – Định hướng Tin học ứng dụng (Kết nối tri thức với cuộc sống)</div>
+      <div>Tự động cập nhật bài mới không cần tải lại trang • Responsive mọi thiết bị</div>
+    </div>
+  </footer>
+
+  <script>
+    const topics = [
+      { id: 'all', label: 'Tất cả', icon: '📚' },
+      { id: 1, label: 'CĐ 1: Máy tính & XH', icon: '💻', fullName: 'Chủ đề 1. Máy tính và xã hội tri thức' },
+      { id: 2, label: 'CĐ 2: Lưu trữ & Tìm kiếm', icon: '🌐', fullName: 'Chủ đề 2. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin' },
+      { id: 3, label: 'CĐ 3: Đạo đức số', icon: '🛡️', fullName: 'Chủ đề 3. Đạo đức, pháp luật và văn hoá trong môi trường số' },
+      { id: 4, label: 'CĐ 4: Giới thiệu CSDL', icon: '🗄️', fullName: 'Chủ đề 4. Giới thiệu các hệ cơ sở dữ liệu' },
+      { id: 5, label: 'CĐ 5: Hướng nghiệp', icon: '🚀', fullName: 'Chủ đề 5. Hướng nghiệp với Tin học' },
+      { id: 6, label: 'CĐ 6: Thực hành CSDL', icon: '🛠️', fullName: 'Chủ đề 6. Thực hành tạo và khai thác cơ sở dữ liệu' },
+      { id: 7, label: 'CĐ 7: Ảnh & Video', icon: '🎬', fullName: 'Chủ đề 7. Phần mềm chỉnh sửa ảnh và làm video' }
+    ];
+
+    const lessons = [
+      // Chủ đề 1
+      { num: 1, topic: 1, title: 'Hệ điều hành', desc: 'Lịch sử phát triển hệ điều hành PC, đặc điểm hệ điều hành thiết bị di động và mối quan hệ giữa phần cứng, HĐH và phần mềm ứng dụng.' },
+      { num: 2, topic: 1, title: 'Thực hành sử dụng hệ điều hành', desc: 'Sử dụng chức năng cơ bản và tiện ích của hệ điều hành trên máy tính cá nhân và thiết bị di động.' },
+      { num: 3, topic: 1, title: 'Phần mềm nguồn mở và phần mềm chạy trên Internet', desc: 'So sánh phần mềm nguồn mở với phần mềm thương mại, giấy phép GNU GPL và làm quen phần mềm trực tuyến.' },
+      { num: 4, topic: 1, title: 'Bên trong máy tính', desc: 'Nhận diện CPU, RAM, ROM, bộ nhớ ngoài và sơ đồ các mạch lôgic AND, OR, NOT trong tính toán nhị phân.' },
+      { num: 5, topic: 1, title: 'Kết nối máy tính với các thiết bị số', desc: 'Các thông số cơ bản của thiết bị vào – ra, cổng kết nối VGA, HDMI, USB và kết nối Bluetooth.' },
+
+      // Chủ đề 2
+      { num: 6, topic: 2, title: 'Lưu trữ và chia sẻ tệp tin trên Internet', desc: 'Sử dụng công cụ trực tuyến như Google Drive, Dropbox để lưu trữ, quản lí và phân quyền chia sẻ tệp tin.' },
+      { num: 7, topic: 2, title: 'Thực hành tìm kiếm thông tin trên Internet', desc: 'Sử dụng máy tìm kiếm bằng từ khoá, tiếng nói và xác lập tiêu chí tìm kiếm (filetype, dấu nháy kép).' },
+      { num: 8, topic: 2, title: 'Thực hành nâng cao sử dụng thư điện tử và mạng xã hội', desc: 'Đánh dấu, phân loại thư bằng nhãn trong Gmail; tạo Fanpage và cài đặt quyền riêng tư trên Facebook.' },
+
+      // Chủ đề 3
+      { num: 9, topic: 3, title: 'Giao tiếp an toàn trên Internet', desc: 'Nhận biết, phòng tránh lừa đảo trên không gian số và tuân thủ quy tắc ứng xử văn minh trong môi trường số.' },
+
+      // Chủ đề 4
+      { num: 10, topic: 4, title: 'Lưu trữ dữ liệu và khai thác thông tin phục vụ quản lí', desc: 'Sự cần thiết của cập nhật, truy xuất, khai thác thông tin và thu thập dữ liệu tự động trong quản lí.' },
+      { num: 11, topic: 4, title: 'Cơ sở dữ liệu', desc: 'Khái niệm CSDL và các thuộc tính cơ bản: tính cấu trúc, không dư thừa, độc lập, toàn vẹn, nhất quán, bảo mật.' },
+      { num: 12, topic: 4, title: 'Hệ quản trị cơ sở dữ liệu và hệ cơ sở dữ liệu', desc: 'Chức năng hệ QTCSDL, cấu trúc hệ CSDL và phân biệt hệ CSDL tập trung với hệ CSDL phân tán.' },
+      { num: 13, topic: 4, title: 'Cơ sở dữ liệu quan hệ', desc: 'Mô hình CSDL quan hệ, bản ghi, trường, khoá, khoá chính, khoá ngoài và liên kết dữ liệu giữa các bảng.' },
+      { num: 14, topic: 4, title: 'SQL - Ngôn ngữ truy vấn có cấu trúc', desc: 'Các câu lệnh SQL cơ bản thuộc nhóm DDL, DML, DCL để tạo lập, cập nhật, truy xuất và phân quyền dữ liệu.' },
+      { num: 15, topic: 4, title: 'Bảo mật và an toàn hệ cơ sở dữ liệu', desc: 'Tổ chức phân quyền truy cập, chính sách bảo mật và giải pháp đảm bảo an toàn, sao lưu dữ liệu.' },
+
+      // Chủ đề 5
+      {
+        num: 16,
+        topic: 5,
+        title: 'Công việc quản trị cơ sở dữ liệu',
+        desc: 'Tìm hiểu nhiệm vụ, phẩm chất, năng lực của nhà quản trị CSDL, cơ hội việc làm, trò chơi Rubik 3D giải mã và 4 bài tập thực hành tình huống.',
+        link: 'Bai 16 tin 11.html',
+        ready: true
+      },
+
+      // Chủ đề 6
+      { num: 17, topic: 6, title: 'Quản trị cơ sở dữ liệu trên máy tính', desc: 'Lợi ích quản trị CSDL trên máy tính và làm quen với bộ công cụ MySQL và HeidiSQL.' },
+      { num: 18, topic: 6, title: 'Thực hành xác định cấu trúc bảng và các trường khoá', desc: 'Phân tích bài toán, tổ chức lại bảng dữ liệu để hạn chế dư thừa và xác định khoá chính, khoá ngoài.' },
+      { num: 19, topic: 6, title: 'Thực hành tạo lập cơ sở dữ liệu và các bảng', desc: 'Tạo CSDL mymusic và các bảng đơn giản không có khoá ngoài bằng HeidiSQL.' },
+      { num: 20, topic: 6, title: 'Thực hành tạo lập các bảng có khoá ngoài', desc: 'Tạo các bảng bannhac, banthuam có thiết lập khoá ngoài tham chiếu đến bảng khác.' },
+      { num: 21, topic: 6, title: 'Thực hành cập nhật và truy xuất dữ liệu các bảng', desc: 'Thêm, sửa, xoá và truy xuất dữ liệu trên các bảng đơn bằng giao diện và câu lệnh SQL.' },
+      { num: 22, topic: 6, title: 'Thực hành cập nhật bảng dữ liệu có tham chiếu', desc: 'Thực hành cập nhật dữ liệu đảm bảo tính toàn vẹn tham chiếu giữa các bảng liên kết.' },
+      { num: 23, topic: 6, title: 'Thực hành truy xuất dữ liệu qua liên kết các bảng', desc: 'Sử dụng mệnh đề JOIN trong SQL để truy xuất dữ liệu tổng hợp từ nhiều bảng.' },
+      { num: 24, topic: 6, title: 'Thực hành sao lưu dữ liệu', desc: 'Sao lưu và phục hồi cơ sở dữ liệu bằng công cụ HeidiSQL để đảm bảo an toàn dữ liệu.' },
+
+      // Chủ đề 7
+      { num: 25, topic: 7, title: 'Phần mềm chỉnh sửa ảnh', desc: 'Làm quen giao diện, thao tác mở, chỉnh sửa cơ bản và xuất tệp ảnh trong phần mềm GIMP.' },
+      { num: 26, topic: 7, title: 'Công cụ tinh chỉnh màu sắc và công cụ chọn', desc: 'Điều chỉnh độ sáng, tương phản, màu sắc và sử dụng các công cụ chọn vùng ảnh.' },
+      { num: 27, topic: 7, title: 'Công cụ vẽ và một số ứng dụng', desc: 'Sử dụng các lớp ảnh (layer), công cụ vẽ, tẩy xoá và ghép ảnh cơ bản.' },
+      { num: 28, topic: 7, title: 'Tạo ảnh động', desc: 'Tạo ảnh động GIF từ nhiều lớp ảnh tĩnh và tuỳ chỉnh thời gian chuyển khung hình.' },
+      { num: 29, topic: 7, title: 'Khám phá phần mềm làm phim', desc: 'Làm quen giao diện phần mềm làm phim VideoPad và các thành phần của một dự án video.' },
+      { num: 30, topic: 7, title: 'Biên tập phim', desc: 'Cắt ghép video, thêm hiệu ứng chuyển cảnh, phụ đề, âm thanh và xuất tệp video.' },
+      { num: 31, topic: 7, title: 'Thực hành tạo phim hoạt hình', desc: 'Vận dụng kiến thức tạo một đoạn phim hoạt hình ngắn hoàn chỉnh.' }
+    ];
+
+    let activeTopic = 'all';
+    let searchQuery = '';
+    let isScanning = false;
+
+    const topicFiltersEl = document.getElementById('topicFilters');
+    const lessonGridEl = document.getElementById('lessonGrid');
+    const lessonCounterEl = document.getElementById('lessonCounter');
+    const searchInputEl = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const emptyStateEl = document.getElementById('emptyState');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+
+    const infoModal = document.getElementById('infoModal');
+    const modalTopic = document.getElementById('modalTopic');
+    const modalTitle = document.getElementById('modalTitle');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('liveToast');
+      const toastText = document.getElementById('liveToastText');
+      if (!toast || !toastText) return;
+      toastText.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 4500);
+    }
+
+    function updateFeaturedUI() {
+      const readyLessons = lessons.filter(l => l.ready && l.link);
+      if (readyLessons.length === 0) return;
+
+      const latest = readyLessons[readyLessons.length - 1];
+      const recentThree = readyLessons.slice(-3);
+
+      const headerQuickBtn = document.getElementById('headerQuickBtn');
+      const headerQuickText = document.getElementById('headerQuickText');
+      const publishedCountBadge = document.getElementById('publishedCountBadge');
+      if (headerQuickBtn && headerQuickText) {
+        headerQuickBtn.href = latest.link;
+        headerQuickText.textContent = `✨ Học nhanh Bài ${latest.num}`;
+      }
+      if (publishedCountBadge) {
+        publishedCountBadge.textContent = `${readyLessons.length}/${lessons.length} bài đã mở`;
+      }
+
+      const featuredTopicBadge = document.getElementById('featuredTopicBadge');
+      const featuredTitle = document.getElementById('featuredTitle');
+      const featuredDesc = document.getElementById('featuredDesc');
+      const featuredQuickLinks = document.getElementById('featuredQuickLinks');
+
+      if (featuredTopicBadge) featuredTopicBadge.textContent = `Chủ đề ${latest.topic}`;
+      if (featuredTitle) featuredTitle.textContent = `Bài ${latest.num}. ${latest.title}`;
+      if (featuredDesc) featuredDesc.textContent = latest.desc;
+
+      if (featuredQuickLinks) {
+        featuredQuickLinks.className = `pt-2 grid grid-cols-${recentThree.length} gap-2.5`;
+        featuredQuickLinks.innerHTML = recentThree.map((item, idx) => {
+          const isLast = idx === recentThree.length - 1;
+          return isLast
+            ? `<a href="${item.link}" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-center font-bold text-xs sm:text-sm shadow transition">${recentThree.length === 1 ? `Mở Bài ${item.num} ngay →` : `Bài ${item.num} →`}</a>`
+            : `<a href="${item.link}" class="py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-center font-semibold text-xs sm:text-sm transition">Bài ${item.num}</a>`;
+        }).join('');
+      }
+
+      const modalLatestLink = document.getElementById('modalLatestLink');
+      if (modalLatestLink) {
+        modalLatestLink.href = latest.link;
+        modalLatestLink.textContent = `Mở Bài ${latest.num} ngay →`;
+      }
+    }
+
+    async function autoDetectUploadedLessons(notifyOnNew = false) {
+      if (isScanning || window.location.protocol === 'file:') return;
+      isScanning = true;
+      let newlyDetected = [];
+      const timestamp = Date.now();
+
+      try {
+        const checks = lessons.map(async (lesson) => {
+          if (lesson.ready && lesson.link) return;
+          const candidateFile = `Bai ${lesson.num} tin 11.html`;
+          try {
+            const res = await fetch(`${encodeURI(candidateFile)}?v=${timestamp}`, {
+              method: 'HEAD',
+              cache: 'no-store'
+            });
+            if (res.ok) {
+              lesson.link = candidateFile;
+              lesson.ready = true;
+              newlyDetected.push(lesson.num);
+            }
+          } catch (err) {}
+        });
+
+        await Promise.all(checks);
+
+        if (newlyDetected.length > 0) {
+          updateFeaturedUI();
+          renderLessons();
+          if (notifyOnNew) {
+            newlyDetected.sort((a, b) => a - b);
+            showToast(`Đã tự động mở khóa Bài ${newlyDetected.join(', ')}!`);
+          }
+        }
+      } finally {
+        isScanning = false;
+      }
+    }
+
+    function renderTopicFilters() {
+      topicFiltersEl.innerHTML = topics.map(t => {
+        const count = t.id === 'all' ? lessons.length : lessons.filter(l => l.topic === t.id).length;
+        const isActive = activeTopic === t.id;
+        return `
+          <button
+            type="button"
+            onclick="selectTopic(${typeof t.id === 'string' ? `'${t.id}'` : t.id})"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+              isActive
+                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50/50'
+            }"
+          >
+            <span>${t.icon}</span>
+            <span>${t.label}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[11px] ${
+              isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+            }">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderLessons() {
+      const readyLessons = lessons.filter(l => l.ready && l.link);
+      const latestNum = readyLessons.length > 0 ? readyLessons[readyLessons.length - 1].num : null;
+
+      const q = normalizeText(searchQuery.trim());
+      const filtered = lessons.filter(lesson => {
+        const matchTopic = activeTopic === 'all' || lesson.topic === activeTopic;
+        if (!matchTopic) return false;
+        if (!q) return true;
+        const haystack = normalizeText(`bai ${lesson.num} ${lesson.title} ${lesson.desc}`);
+        return haystack.includes(q);
+      });
+
+      lessonCounterEl.textContent = `Hiển thị ${filtered.length}/${lessons.length} bài học`;
+
+      if (filtered.length === 0) {
+        lessonGridEl.innerHTML = '';
+        emptyStateEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyStateEl.classList.add('hidden');
+      lessonGridEl.innerHTML = filtered.map(lesson => {
+        const topicObj = topics.find(t => t.id === lesson.topic);
+        const isReady = Boolean(lesson.ready && lesson.link);
+        const isLatest = isReady && lesson.num === latestNum;
+
+        const cardWrapperStart = isReady
+          ? `<a href="${lesson.link}" class="group block bg-white rounded-2xl border ${
+              isLatest ? 'border-amber-300 ring-2 ring-amber-400/20' : 'border-blue-200'
+            } p-5 card-hover flex flex-col justify-between h-full">`
+          : `<div onclick="openLessonModal(${lesson.num})" class="cursor-pointer group bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 p-5 card-hover flex flex-col justify-between h-full">`;
+
+        const cardWrapperEnd = isReady ? `</a>` : `</div>`;
+
+        return `
+          ${cardWrapperStart}
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${
+                  isReady ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'
+                }">
+                  Bài ${lesson.num}
+                </span>
+                ${
+                  isLatest
+                    ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold uppercase tracking-wide">✨ Mới cập nhật</span>`
+                    : isReady
+                    ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">● Đã xuất bản</span>`
+                    : `<span class="text-[11px] font-medium text-slate-400">${topicObj ? topicObj.label : ''}</span>`
+                }
+              </div>
+
+              <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug group-hover:text-blue-600 transition">
+                ${lesson.title}
+              </h3>
+
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                ${lesson.desc}
+              </p>
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">${topicObj ? topicObj.label : ''}</span>
+              ${
+                isReady
+                  ? `<span class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue-600 group-hover:translate-x-0.5 transition">Học tương tác →</span>`
+                  : `<span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 group-hover:text-slate-600 transition">Đang biên soạn</span>`
+              }
+            </div>
+          ${cardWrapperEnd}
+        `;
+      }).join('');
+    }
+
+    function selectTopic(topicId) {
+      activeTopic = topicId;
+      renderTopicFilters();
+      renderLessons();
+    }
+
+    function openLessonModal(lessonNum) {
+      const lesson = lessons.find(l => l.num === lessonNum);
+      if (!lesson) return;
+      const topicObj = topics.find(t => t.id === lesson.topic);
+      modalTopic.textContent = topicObj ? topicObj.fullName : `Chủ đề ${lesson.topic}`;
+      modalTitle.textContent = `Bài ${lesson.num}. ${lesson.title}`;
+      infoModal.classList.remove('hidden');
+      infoModal.classList.add('flex');
+    }
+
+    function closeLessonModal() {
+      infoModal.classList.add('hidden');
+      infoModal.classList.remove('flex');
+    }
+
+    searchInputEl.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderLessons();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInputEl.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderLessons();
+      searchInputEl.focus();
+    });
+
+    resetAllBtn.addEventListener('click', () => {
+      activeTopic = 'all';
+      searchQuery = '';
+      searchInputEl.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderTopicFilters();
+      renderLessons();
+    });
+
+    closeModalBtn.addEventListener('click', closeLessonModal);
+    infoModal.addEventListener('click', (e) => {
+      if (e.target === infoModal) closeLessonModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLessonModal();
+    });
+
+    updateFeaturedUI();
+    renderTopicFilters();
+    renderLessons();
+    autoDetectUploadedLessons(false);
+
+    setInterval(() => {
+      autoDetectUploadedLessons(true);
+    }, 30000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        autoDetectUploadedLessons(true);
+      }
+    });
+  </script>
+</body>
+</html>
