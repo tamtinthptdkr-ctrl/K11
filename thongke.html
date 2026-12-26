@@ -121,6 +121,7 @@
         <input type="text" id="cloudUrlInput" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
         <button onclick="saveUrl()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm">Lưu cấu hình</button>
       </div>
+      <p id="cloudStatusText" class="text-[11px] text-slate-500">Nếu gặp lỗi kết nối, hãy kiểm tra Deploy Web App: Execute as = <strong>Me</strong>, Who has access = <strong>Anyone</strong>.</p>
     </div>
   </div>
 
@@ -154,11 +155,18 @@
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(t._tm);
-      t._tm = setTimeout(() => t.classList.add("hidden"), 3500);
+      t._tm = setTimeout(() => t.classList.add("hidden"), 4500);
     }
 
     function normalizeText(str) {
       return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+    }
+
+    function normalizeKey(cls, name) {
+      const cleanName = String(name || "").trim().toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+      return String(cls || "").trim().toUpperCase() + "__" + cleanName;
     }
 
     function getDB() {
@@ -231,35 +239,75 @@
       showToast(u ? "Đã lưu URL đồng bộ!" : "Đã xóa URL.");
     }
 
+    function parseJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__tin11_gv_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        const sep = url.includes("?") ? "&" : "?";
+        const timer = setTimeout(() => { cleanup(); reject(new Error("JSONP timeout")); }, 12000);
+        function cleanup() { clearTimeout(timer); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error("JSONP load failed")); };
+        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
     async function syncCloud() {
-      const url = document.getElementById("cloudUrlInput").value.trim() || DEFAULT_CLOUD_URL;
+      const url = (document.getElementById("cloudUrlInput").value.trim() || DEFAULT_CLOUD_URL);
       if (!url || !url.startsWith("http")) {
         showToast("Vui lòng nhập đúng URL Google Apps Script!");
         return;
       }
       const btn = document.getElementById("btnSync");
+      const statusEl = document.getElementById("cloudStatusText");
       btn.textContent = "⏳ Đang tải...";
       btn.disabled = true;
+
+      let data = null;
       try {
-        const res = await fetch(url, { redirect: "follow" });
-        const data = await res.json();
-        if (data && typeof data === "object" && !Array.isArray(data)) {
-          const cleanData = {};
-          for (const [k, v] of Object.entries(data)) {
-            if (v && typeof v === "object" && v.cls && v.name) cleanData[k] = v;
-          }
-          saveDB(cleanData);
-          renderTable();
-          showToast(`Đã đồng bộ ${Object.keys(cleanData).length} học sinh từ Google Sheets!`);
-        } else {
-          showToast("Dữ liệu trả về không đúng định dạng!");
+        const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, {
+          method: "GET",
+          redirect: "follow",
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        data = await res.json();
+      } catch (fetchErr) {
+        try {
+          data = await parseJsonp(url);
+        } catch (jsonpErr) {
+          console.error(fetchErr, jsonpErr);
+          statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi kết nối Cloud:</span> Không thể đọc dữ liệu từ Web App. Hãy kiểm tra Deploy: <strong>Execute as = Me</strong>, <strong>Who has access = Anyone</strong>, và mở thử link <code>/exec</code> trực tiếp trên tab mới.`;
+          showToast("Lỗi kết nối Google Sheets! Kiểm tra lại quyền truy cập Web App.");
+          btn.textContent = "↻ Đồng bộ Cloud";
+          btn.disabled = false;
+          return;
         }
-      } catch (e) {
-        showToast("Lỗi kết nối Google Sheets! Kiểm tra lại quyền truy cập Web App.");
-      } finally {
-        btn.textContent = "↻ Đồng bộ Cloud";
-        btn.disabled = false;
       }
+
+      if (data && data.status === "error") {
+        statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Apps Script báo lỗi:</span> ${data.message || "Unknown error"}`;
+        showToast("Apps Script trả về lỗi!");
+      } else if (data && typeof data === "object" && !Array.isArray(data)) {
+        const cleanData = {};
+        for (const [k, v] of Object.entries(data)) {
+          if (v && typeof v === "object" && v.cls && v.name) {
+            const stdKey = normalizeKey(v.cls, v.name);
+            cleanData[stdKey] = Object.assign({}, v, { key: stdKey });
+          }
+        }
+        saveDB(cleanData);
+        renderTable();
+        const nowStr = new Date().toLocaleTimeString("vi-VN");
+        statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Đã đồng bộ ${Object.keys(cleanData).length} học sinh</span> lúc ${nowStr}.`;
+        showToast(`Đã đồng bộ ${Object.keys(cleanData).length} học sinh từ Google Sheets!`);
+      } else {
+        showToast("Dữ liệu trả về không đúng định dạng!");
+      }
+
+      btn.textContent = "↻ Đồng bộ Cloud";
+      btn.disabled = false;
     }
 
     function getLessonPercent(rec) {
