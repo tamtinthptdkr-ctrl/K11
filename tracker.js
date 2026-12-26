@@ -105,7 +105,7 @@
 
     if (sig !== lastSignature || forceCloud) {
       lastSignature = sig;
-      const cloudUrl = localStorage.getItem(STORAGE_KEY_CLOUD);
+      const cloudUrl = localStorage.getItem(STORAGE_KEY_CLOUD) || "https://google.com";
       if (cloudUrl) {
         clearTimeout(cloudTimer);
         cloudTimer = setTimeout(() => {
