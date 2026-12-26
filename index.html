@@ -15,20 +15,8 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Be Vietnam Pro', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              900: '#1e3a8a',
-            }
-          }
+          fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50:'#eff6ff',100:'#dbeafe',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',900:'#1e3a8a' } }
         }
       }
     }
@@ -44,13 +32,10 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <a href="index.html" class="flex items-center gap-3 group shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold text-base flex items-center justify-center shadow-sm group-hover:bg-blue-700 transition">
-          11
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold text-base flex items-center justify-center shadow-sm">11</div>
         <div>
           <div class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Tin học 11 – KNTT</div>
           <div class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase hidden sm:block">Định hướng Tin học ứng dụng</div>
@@ -58,105 +43,59 @@
       </a>
 
       <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-end">
-        <!-- Hiển thị thông tin học sinh đang đăng nhập -->
         <button id="studentBadgeBtn" type="button" onclick="openLoginModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-semibold text-xs sm:text-sm transition">
           <span id="studentBadgeText">👤 Đăng nhập học sinh</span>
         </button>
-
-        <!-- Nút Giáo viên (bảo mật mật khẩu SHA-256) -->
         <button id="teacherBtn" type="button" onclick="openTeacherAuthModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
           <span>🔒 Dành cho GV</span>
         </button>
-
-        <a id="headerQuickBtn" href="Bai 16 tin 11.html" onclick="return handleOpenLesson(this.getAttribute('href'))" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
-          <span id="headerQuickText">✨ Học nhanh Bài 16</span>
-        </a>
-
         <div class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-xs border border-emerald-100">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="publishedCountBadge">2/31 bài đã mở</span>
+          <span id="publishedCountBadge">Đang quét bài...</span>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
-
-    <!-- Hero Banner -->
     <section class="hero-gradient rounded-3xl p-6 sm:p-8 lg:p-10 text-white shadow-xl relative overflow-hidden">
-      <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-blue-400/10 blur-2xl pointer-events-none"></div>
       <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        
-        <!-- Left Intro & Search -->
         <div class="lg:col-span-7 space-y-5">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wide uppercase text-blue-100">
             <span>📚 Sách giáo khoa Kết nối tri thức • Lớp 11A1 → 11A8</span>
           </div>
-
           <h1 class="text-2xl sm:text-4xl lg:text-[40px] font-extrabold leading-tight tracking-tight">
             Khám phá thế giới <span class="text-amber-400">Tin học 11</span> trực quan &amp; sinh động
           </h1>
-
           <p class="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
-            Học sinh đăng nhập bằng <strong>Họ tên và Lớp (11A1 – 11A8)</strong> để hệ thống tự động lưu tiến độ học tập từng phần (Khởi động, Khám phá, Rubik 3D, Vận dụng SQL) phục vụ thống kê.
+            Học sinh đăng nhập bằng <strong>Họ tên và Lớp (11A1 – 11A8)</strong> để hệ thống tự động lưu tiến độ học tập từng phần (Khởi động, Khám phá, Rubik 3D, Vận dụng SQL).
           </p>
-
-          <!-- Search Box -->
           <div class="pt-1 max-w-xl">
             <div class="relative flex items-center">
               <span class="absolute left-4 text-slate-400 text-base pointer-events-none">🔍</span>
-              <input
-                id="searchInput"
-                type="text"
-                placeholder="Tìm tên bài, số bài (ví dụ: Bài 16, Bài 17, SQL, HeidiSQL...)"
-                class="w-full pl-11 pr-24 py-3.5 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-md focus:outline-none focus:ring-4 focus:ring-amber-400/40"
-              />
-              <button
-                id="clearSearchBtn"
-                type="button"
-                class="hidden absolute right-3 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition"
-              >
-                Xóa tìm kiếm
-              </button>
+              <input id="searchInput" type="text" placeholder="Tìm tên bài, số bài (ví dụ: Bài 16, Bài 17, Bài 18, SQL...)"
+                class="w-full pl-11 pr-24 py-3.5 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-md focus:outline-none focus:ring-4 focus:ring-amber-400/40" />
+              <button id="clearSearchBtn" type="button" class="hidden absolute right-3 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">Xóa</button>
             </div>
           </div>
         </div>
 
-        <!-- Right Featured Card -->
         <div class="lg:col-span-5">
           <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 space-y-4 shadow-lg">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider">
-                Mới cập nhật
-              </span>
-              <span id="featuredTopicBadge" class="text-xs font-semibold text-blue-100">Chủ đề 6</span>
+              <span class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider">Mới cập nhật</span>
+              <span id="featuredTopicBadge" class="text-xs font-semibold text-blue-100">Tự động nhận diện</span>
             </div>
-
             <div class="space-y-2">
-              <h2 id="featuredTitle" class="text-xl sm:text-2xl font-bold text-white leading-snug">
-                Bài 17. Quản trị cơ sở dữ liệu trên máy tính
-              </h2>
-              <p id="featuredDesc" class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
-                Lợi ích quản trị CSDL trên máy tính và thực hành kết nối MySQL bằng giao diện đồ họa HeidiSQL.
-              </p>
+              <h2 id="featuredTitle" class="text-xl sm:text-2xl font-bold text-white leading-snug">Bài 17. Quản trị cơ sở dữ liệu trên máy tính</h2>
+              <p id="featuredDesc" class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">Hệ thống tự động mở khóa bài học mới ngay khi giáo viên tải tệp HTML lên GitHub.</p>
             </div>
-
-            <div id="featuredQuickLinks" class="pt-2 grid grid-cols-2 gap-2.5">
-              <a href="Bai 16 tin 11.html" onclick="return handleOpenLesson(this.getAttribute('href'))" class="py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-center font-semibold text-xs sm:text-sm transition">
-                Bài 16
-              </a>
-              <a href="Bai 17 tin 11.html" onclick="return handleOpenLesson(this.getAttribute('href'))" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-center font-bold text-xs sm:text-sm shadow transition">
-                Bài 17 →
-              </a>
-            </div>
+            <div id="featuredQuickLinks" class="pt-2 flex gap-2.5 flex-wrap"></div>
           </div>
         </div>
-
       </div>
     </section>
 
-    <!-- Topic Filter Bar -->
     <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Lọc theo chủ đề</h2>
@@ -165,24 +104,17 @@
       <div id="topicFilters" class="flex flex-wrap gap-2"></div>
     </section>
 
-    <!-- Lesson Grid -->
     <section>
       <div id="lessonGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-
-      <!-- Empty State -->
       <div id="emptyState" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
         <div class="text-4xl">🔎</div>
         <h3 class="text-lg font-bold text-slate-900">Không tìm thấy bài học phù hợp</h3>
-        <p class="text-sm text-slate-500 max-w-md mx-auto">Hãy thử tìm với từ khóa khác hoặc nhấn nút bên dưới để xem tất cả bài học.</p>
-        <div class="pt-2">
-          <button id="resetAllBtn" type="button" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">Xem tất cả 31 bài học</button>
-        </div>
+        <button id="resetAllBtn" type="button" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">Xem tất cả 31 bài học</button>
       </div>
     </section>
-
   </main>
 
-  <!-- ==================== MODAL 1: ĐĂNG NHẬP HỌC SINH ==================== -->
+  <!-- MODAL 1: ĐĂNG NHẬP HỌC SINH -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5">
       <div class="flex items-center gap-3">
@@ -192,30 +124,22 @@
           <p class="text-xs text-slate-500">Ghi rõ Họ tên và chọn đúng Lớp để lưu tiến độ</p>
         </div>
       </div>
-
       <form id="studentLoginForm" class="space-y-4">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Họ và tên học sinh *</label>
           <input id="loginFullName" type="text" required placeholder="Ví dụ: Nguyễn Văn An"
             class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500" />
         </div>
-
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Lớp (11A1 – 11A8) *</label>
-          <select id="loginClass" required
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500">
+          <select id="loginClass" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500">
             <option value="">-- Chọn lớp của em --</option>
-            <option value="11A1">11A1</option>
-            <option value="11A2">11A2</option>
-            <option value="11A3">11A3</option>
-            <option value="11A4">11A4</option>
-            <option value="11A5">11A5</option>
-            <option value="11A6">11A6</option>
-            <option value="11A7">11A7</option>
-            <option value="11A8">11A8</option>
+            <option value="11A1">11A1</option><option value="11A2">11A2</option>
+            <option value="11A3">11A3</option><option value="11A4">11A4</option>
+            <option value="11A5">11A5</option><option value="11A6">11A6</option>
+            <option value="11A7">11A7</option><option value="11A8">11A8</option>
           </select>
         </div>
-
         <div class="pt-1 flex items-center justify-end gap-2.5">
           <button id="loginCloseBtn" type="button" onclick="closeLoginModal()" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Đóng</button>
           <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">Vào học ngay →</button>
@@ -224,7 +148,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: XÁC THỰC GIÁO VIÊN (SHA-256) ==================== -->
+  <!-- MODAL 2: XÁC THỰC GIÁO VIÊN -->
   <div id="teacherAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-4">
       <div class="flex items-center gap-3">
@@ -234,7 +158,6 @@
           <p class="text-xs text-slate-500">Mật khẩu được bảo vệ bằng mã băm SHA-256</p>
         </div>
       </div>
-
       <form id="teacherAuthForm" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mật khẩu quản trị</label>
@@ -250,18 +173,16 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: BẢNG THỐNG KÊ GIÁO VIÊN ==================== -->
+  <!-- MODAL 3: BẢNG THỐNG KÊ GIÁO VIÊN -->
   <div id="teacherDashboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-2 sm:p-4">
     <div class="bg-slate-50 rounded-3xl max-w-6xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-      
-      <!-- Top Bar -->
       <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2">📊 Bảng Thống Kê Học Tập – Tin học 11 (11A1 → 11A8)</h3>
-          <p class="text-xs text-slate-300">Theo dõi học sinh đã vào học, tiến độ hoàn thiện &amp; chưa hoàn thiện từng bài, từng nội dung</p>
+          <h3 class="text-base sm:text-lg font-extrabold">📊 Bảng Thống Kê Học Tập – Tin học 11 (11A1 → 11A8)</h3>
+          <p class="text-xs text-slate-300">Tự động cập nhật danh sách bài học đã xuất bản trên GitHub</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">⬇ Xuất file CSV (Excel)</button>
+          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">⬇ Xuất file CSV</button>
           <label class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer transition">
             ⬆ Nhập CSV
             <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)">
@@ -271,15 +192,12 @@
         </div>
       </div>
 
-      <!-- Body -->
       <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
-        
-        <!-- Filter & Stats -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-white p-4 rounded-2xl border border-slate-200">
           <div class="md:col-span-3">
             <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Lọc theo lớp</label>
             <select id="gvFilterClass" onchange="renderTeacherDashboard()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
-              <option value="all">Tất cả các lớp (11A1–11A8)</option>
+              <option value="all">Tất cả (11A1–11A8)</option>
               <option value="11A1">11A1</option><option value="11A2">11A2</option>
               <option value="11A3">11A3</option><option value="11A4">11A4</option>
               <option value="11A5">11A5</option><option value="11A6">11A6</option>
@@ -288,70 +206,48 @@
           </div>
           <div class="md:col-span-4">
             <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Chọn bài học xem chi tiết</label>
-            <select id="gvFilterLesson" onchange="renderTeacherDashboard()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
-              <option value="all">📌 Tổng hợp tất cả các bài đã mở</option>
-              <option value="16">Bài 16. Công việc quản trị CSDL</option>
-              <option value="17">Bài 17. Quản trị CSDL trên máy tính</option>
-            </select>
+            <select id="gvFilterLesson" onchange="renderTeacherDashboard()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white"></select>
           </div>
           <div class="md:col-span-3">
             <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tìm học sinh</label>
             <input id="gvSearchStudent" oninput="renderTeacherDashboard()" type="text" placeholder="Gõ tên HS..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
           </div>
           <div class="md:col-span-2 flex justify-end">
-            <button onclick="clearAllLocalData()" class="w-full px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">🗑 Xóa dữ liệu máy</button>
+            <button onclick="clearAllLocalData()" class="w-full px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">🗑 Xóa dữ liệu</button>
           </div>
         </div>
 
-        <!-- KPI Summary Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200">
-            <div class="text-xs font-bold text-slate-500">Tổng HS đã vào học</div>
-            <div id="kpiTotalStudents" class="text-2xl font-extrabold text-blue-700 mt-1">0</div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200">
-            <div class="text-xs font-bold text-slate-500">Đã hoàn thành 100%</div>
-            <div id="kpiCompleted" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200">
-            <div class="text-xs font-bold text-slate-500">Đang làm / Chưa hoàn thiện</div>
-            <div id="kpiInProgress" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200">
-            <div class="text-xs font-bold text-slate-500">Tỉ lệ hoàn thành trung bình</div>
-            <div id="kpiAvgRate" class="text-2xl font-extrabold text-slate-900 mt-1">0%</div>
-          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs font-bold text-slate-500">Tổng HS đã vào học</div><div id="kpiTotalStudents" class="text-2xl font-extrabold text-blue-700 mt-1">0</div></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs font-bold text-slate-500">Đã hoàn thành 100%</div><div id="kpiCompleted" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs font-bold text-slate-500">Đang làm / Chưa xong</div><div id="kpiInProgress" class="text-2xl font-extrabold text-amber-600 mt-1">0</div></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs font-bold text-slate-500">Tỉ lệ hoàn thành TB</div><div id="kpiAvgRate" class="text-2xl font-extrabold text-slate-900 mt-1">0%</div></div>
         </div>
 
-        <!-- Data Table -->
         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <tr id="gvTableHead"></tr>
-              </thead>
+              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200"><tr id="gvTableHead"></tr></thead>
               <tbody id="gvTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
 
-        <!-- Cấu hình Google Sheets (tùy chọn cho online) -->
         <details class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4">
           <summary class="text-xs sm:text-sm font-bold text-blue-900 cursor-pointer">⚙️ Cấu hình đồng bộ Online (Google Sheets Web App URL – Tùy chọn)</summary>
           <div class="mt-3 space-y-2.5 text-xs text-slate-700">
-            <p>Vì GitHub Pages không cho ghi trực tiếp vào file <code>.csv</code> trên server, bạn có thể dán URL Google Apps Script để tự động gom dữ liệu cả 8 lớp về 1 file Google Sheets duy nhất (xem hướng dẫn trong <code>README.md</code>).</p>
+            <p>Vì GitHub Pages là web tĩnh, không thể ghi đè trực tiếp vào file <code>.csv</code> trên server. Bạn có thể dán URL Google Apps Script để tự động gom dữ liệu cả 8 lớp về 1 file Google Sheets.</p>
             <div class="flex flex-col sm:flex-row gap-2">
               <input id="cloudUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-lg border border-blue-300 bg-white text-xs font-mono" />
               <button onclick="saveCloudUrl()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">Lưu cấu hình</button>
             </div>
           </div>
         </details>
-
       </div>
     </div>
   </div>
 
-  <!-- Modal for Lessons Under Development -->
+  <!-- Info Modal -->
   <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-4">
       <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">🛠</div>
@@ -359,36 +255,32 @@
         <div id="modalTopic" class="text-xs font-bold uppercase tracking-wider text-blue-600">Chủ đề</div>
         <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Tên bài học</h3>
       </div>
-      <p class="text-sm text-slate-600 leading-relaxed">Bài học tương tác này đang được biên soạn. Bạn có thể trải nghiệm ngay các bài học đã xuất bản.</p>
-      <div class="pt-2 flex flex-wrap items-center justify-end gap-2.5">
+      <p class="text-sm text-slate-600 leading-relaxed">Bài học tương tác này chưa có tệp HTML trên GitHub. Khi bạn tải tệp <code>Bai X tin 11.html</code> lên repo, trang chủ sẽ tự động mở khóa!</p>
+      <div class="pt-2 flex justify-end gap-2.5">
         <button id="closeModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Đóng lại</button>
-        <a id="modalLatestLink" href="Bai 17 tin 11.html" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">Mở Bài 17 ngay →</a>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
   <div id="liveToast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-xs sm:text-sm font-medium">
     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
     <span id="liveToastText">Thông báo</span>
   </div>
 
-  <!-- Footer -->
   <footer class="border-t border-slate-200 bg-white mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div class="font-semibold text-slate-700">Tin học 11 – Định hướng Tin học ứng dụng (Kết nối tri thức với cuộc sống)</div>
-      <div>Hỗ trợ 8 lớp 11A1 → 11A8 • Lưu tiến độ tự động • Xuất báo cáo CSV</div>
+      <div class="font-semibold text-slate-700">Tin học 11 – Kết nối tri thức với cuộc sống</div>
+      <div>Tự động nhận diện bài học mới • 11A1 → 11A8 • Xuất CSV</div>
     </div>
   </footer>
 
   <script>
-    // ==================== CẤU HÌNH BẢO MẬT & DỮ LIỆU ====================
-    // Mã băm SHA-256 của mật khẩu GV (mặc định là "gv11@2026" - KHÔNG ghi mật khẩu rõ trong code)
-    const GV_PASSWORD_HASH = "e7a99923f6741827b26802975d24c4f41046f020671e5b5d83b928b517f0f296";
+    const GV_PASSWORD_HASH = "e7a99923f6741827b26802975d24c4f41046f020671e5b5d83b928b517f0f296"; // SHA-256 của "gv11@2026"
     const STORAGE_KEY_STUDENT = "tin11_current_student";
     const STORAGE_KEY_DB = "tin11_progress_db_v1";
     const STORAGE_KEY_CLOUD = "tin11_cloud_sheet_url";
-    const PUBLISHED_LESSONS = [16, 17]; // Các bài học có thống kê chi tiết
+
+    let publishedLessons = [16, 17]; // Mặc định, sẽ được cập nhật tự động khi quét file trên GitHub
 
     const topics = [
       { id: 'all', label: 'Tất cả', icon: '📚' },
@@ -402,43 +294,90 @@
     ];
 
     const lessons = [
-      { num: 1, topic: 1, title: 'Hệ điều hành', desc: 'Lịch sử phát triển hệ điều hành PC, đặc điểm hệ điều hành thiết bị di động và mối quan hệ giữa phần cứng, HĐH và phần mềm ứng dụng.' },
-      { num: 2, topic: 1, title: 'Thực hành sử dụng hệ điều hành', desc: 'Sử dụng chức năng cơ bản và tiện ích của hệ điều hành trên máy tính cá nhân và thiết bị di động.' },
-      { num: 3, topic: 1, title: 'Phần mềm nguồn mở và phần mềm chạy trên Internet', desc: 'So sánh phần mềm nguồn mở với phần mềm thương mại, giấy phép GNU GPL và làm quen phần mềm trực tuyến.' },
-      { num: 4, topic: 1, title: 'Bên trong máy tính', desc: 'Nhận diện CPU, RAM, ROM, bộ nhớ ngoài và sơ đồ các mạch lôgic AND, OR, NOT trong tính toán nhị phân.' },
-      { num: 5, topic: 1, title: 'Kết nối máy tính với các thiết bị số', desc: 'Các thông số cơ bản của thiết bị vào – ra, cổng kết nối VGA, HDMI, USB và kết nối Bluetooth.' },
-      { num: 6, topic: 2, title: 'Lưu trữ và chia sẻ tệp tin trên Internet', desc: 'Sử dụng công cụ trực tuyến như Google Drive, Dropbox để lưu trữ, quản lí và phân quyền chia sẻ tệp tin.' },
-      { num: 7, topic: 2, title: 'Thực hành tìm kiếm thông tin trên Internet', desc: 'Sử dụng máy tìm kiếm bằng từ khoá, tiếng nói và xác lập tiêu chí tìm kiếm (filetype, dấu nháy kép).' },
-      { num: 8, topic: 2, title: 'Thực hành nâng cao sử dụng thư điện tử và mạng xã hội', desc: 'Đánh dấu, phân loại thư bằng nhãn trong Gmail; tạo Fanpage và cài đặt quyền riêng tư trên Facebook.' },
-      { num: 9, topic: 3, title: 'Giao tiếp an toàn trên Internet', desc: 'Nhận biết, phòng tránh lừa đảo trên không gian số và tuân thủ quy tắc ứng xử văn minh trong môi trường số.' },
-      { num: 10, topic: 4, title: 'Lưu trữ dữ liệu và khai thác thông tin phục vụ quản lí', desc: 'Sự cần thiết của cập nhật, truy xuất, khai thác thông tin và thu thập dữ liệu tự động trong quản lí.' },
-      { num: 11, topic: 4, title: 'Cơ sở dữ liệu', desc: 'Khái niệm CSDL và các thuộc tính cơ bản: tính cấu trúc, không dư thừa, độc lập, toàn vẹn, nhất quán, bảo mật.' },
-      { num: 12, topic: 4, title: 'Hệ quản trị cơ sở dữ liệu và hệ cơ sở dữ liệu', desc: 'Chức năng hệ QTCSDL, cấu trúc hệ CSDL và phân biệt hệ CSDL tập trung với hệ CSDL phân tán.' },
-      { num: 13, topic: 4, title: 'Cơ sở dữ liệu quan hệ', desc: 'Mô hình CSDL quan hệ, bản ghi, trường, khoá, khoá chính, khoá ngoài và liên kết dữ liệu giữa các bảng.' },
-      { num: 14, topic: 4, title: 'SQL - Ngôn ngữ truy vấn có cấu trúc', desc: 'Các câu lệnh SQL cơ bản thuộc nhóm DDL, DML, DCL để tạo lập, cập nhật, truy xuất và phân quyền dữ liệu.' },
-      { num: 15, topic: 4, title: 'Bảo mật và an toàn hệ cơ sở dữ liệu', desc: 'Tổ chức phân quyền truy cập, chính sách bảo mật và giải pháp đảm bảo an toàn, sao lưu dữ liệu.' },
-      { num: 16, topic: 5, title: 'Công việc quản trị cơ sở dữ liệu', desc: 'Tìm hiểu nhiệm vụ, phẩm chất, năng lực của nhà quản trị CSDL, trò chơi Rubik 3D giải mã và 4 bài tập thực hành phân quyền SQL.', link: 'Bai 16 tin 11.html', ready: true },
-      { num: 17, topic: 6, title: 'Quản trị cơ sở dữ liệu trên máy tính', desc: 'Lợi ích quản trị CSDL trên máy tính và làm quen với bộ công cụ MySQL và HeidiSQL.', link: 'Bai 17 tin 11.html', ready: true },
-      { num: 18, topic: 6, title: 'Thực hành xác định cấu trúc bảng và các trường khoá', desc: 'Phân tích bài toán, tổ chức lại bảng dữ liệu để hạn chế dư thừa và xác định khoá chính, khoá ngoài.' },
-      { num: 19, topic: 6, title: 'Thực hành tạo lập cơ sở dữ liệu và các bảng', desc: 'Tạo CSDL mymusic và các bảng đơn giản không có khoá ngoài bằng HeidiSQL.' },
-      { num: 20, topic: 6, title: 'Thực hành tạo lập các bảng có khoá ngoài', desc: 'Tạo các bảng bannhac, banthuam có thiết lập khoá ngoài tham chiếu đến bảng khác.' },
-      { num: 21, topic: 6, title: 'Thực hành cập nhật và truy xuất dữ liệu các bảng', desc: 'Thêm, sửa, xoá và truy xuất dữ liệu trên các bảng đơn bằng giao diện và câu lệnh SQL.' },
-      { num: 22, topic: 6, title: 'Thực hành cập nhật bảng dữ liệu có tham chiếu', desc: 'Thực hành cập nhật dữ liệu đảm bảo tính toàn vẹn tham chiếu giữa các bảng liên kết.' },
-      { num: 23, topic: 6, title: 'Thực hành truy xuất dữ liệu qua liên kết các bảng', desc: 'Sử dụng mệnh đề JOIN trong SQL để truy xuất dữ liệu tổng hợp từ nhiều bảng.' },
-      { num: 24, topic: 6, title: 'Thực hành sao lưu dữ liệu', desc: 'Sao lưu và phục hồi cơ sở dữ liệu bằng công cụ HeidiSQL để đảm bảo an toàn dữ liệu.' },
-      { num: 25, topic: 7, title: 'Phần mềm chỉnh sửa ảnh', desc: 'Làm quen giao diện, thao tác mở, chỉnh sửa cơ bản và xuất tệp ảnh trong phần mềm GIMP.' },
-      { num: 26, topic: 7, title: 'Công cụ tinh chỉnh màu sắc và công cụ chọn', desc: 'Điều chỉnh độ sáng, tương phản, màu sắc và sử dụng các công cụ chọn vùng ảnh.' },
-      { num: 27, topic: 7, title: 'Công cụ vẽ và một số ứng dụng', desc: 'Sử dụng các lớp ảnh (layer), công cụ vẽ, tẩy xoá và ghép ảnh cơ bản.' },
-      { num: 28, topic: 7, title: 'Tạo ảnh động', desc: 'Tạo ảnh động GIF từ nhiều lớp ảnh tĩnh và tuỳ chỉnh thời gian chuyển khung hình.' },
-      { num: 29, topic: 7, title: 'Khám phá phần mềm làm phim', desc: 'Làm quen giao diện phần mềm làm phim VideoPad và các thành phần của một dự án video.' },
-      { num: 30, topic: 7, title: 'Biên tập phim', desc: 'Cắt ghép video, thêm hiệu ứng chuyển cảnh, phụ đề, âm thanh và xuất tệp video.' },
-      { num: 31, topic: 7, title: 'Thực hành tạo phim hoạt hình', desc: 'Vận dụng kiến thức tạo một đoạn phim hoạt hình ngắn hoàn chỉnh.' }
+      { num: 1, topic: 1, title: 'Hệ điều hành', desc: 'Lịch sử phát triển hệ điều hành PC, đặc điểm hệ điều hành thiết bị di động.' },
+      { num: 2, topic: 1, title: 'Thực hành sử dụng hệ điều hành', desc: 'Sử dụng chức năng cơ bản và tiện ích của hệ điều hành.' },
+      { num: 3, topic: 1, title: 'Phần mềm nguồn mở và phần mềm chạy trên Internet', desc: 'So sánh phần mềm nguồn mở với phần mềm thương mại.' },
+      { num: 4, topic: 1, title: 'Bên trong máy tính', desc: 'Nhận diện CPU, RAM, ROM và các mạch lôgic AND, OR, NOT.' },
+      { num: 5, topic: 1, title: 'Kết nối máy tính với các thiết bị số', desc: 'Các thông số thiết bị vào – ra và cổng kết nối.' },
+      { num: 6, topic: 2, title: 'Lưu trữ và chia sẻ tệp tin trên Internet', desc: 'Sử dụng công cụ trực tuyến Google Drive, Dropbox.' },
+      { num: 7, topic: 2, title: 'Thực hành tìm kiếm thông tin trên Internet', desc: 'Xác lập tiêu chí tìm kiếm bằng từ khóa, filetype.' },
+      { num: 8, topic: 2, title: 'Thực hành nâng cao sử dụng thư điện tử và mạng xã hội', desc: 'Phân loại thư bằng nhãn và cài đặt quyền riêng tư.' },
+      { num: 9, topic: 3, title: 'Giao tiếp an toàn trên Internet', desc: 'Phòng tránh lừa đảo và ứng xử văn minh trên không gian số.' },
+      { num: 10, topic: 4, title: 'Lưu trữ dữ liệu và khai thác thông tin phục vụ quản lí', desc: 'Sự cần thiết của cập nhật, truy xuất thông tin.' },
+      { num: 11, topic: 4, title: 'Cơ sở dữ liệu', desc: 'Khái niệm CSDL và các thuộc tính cơ bản.' },
+      { num: 12, topic: 4, title: 'Hệ quản trị cơ sở dữ liệu và hệ cơ sở dữ liệu', desc: 'Chức năng hệ QTCSDL và phân loại hệ CSDL.' },
+      { num: 13, topic: 4, title: 'Cơ sở dữ liệu quan hệ', desc: 'Bản ghi, trường, khoá chính, khoá ngoài và liên kết bảng.' },
+      { num: 14, topic: 4, title: 'SQL - Ngôn ngữ truy vấn có cấu trúc', desc: 'Các câu lệnh SQL cơ bản DDL, DML, DCL.' },
+      { num: 15, topic: 4, title: 'Bảo mật và an toàn hệ cơ sở dữ liệu', desc: 'Phân quyền truy cập và sao lưu dữ liệu.' },
+      { num: 16, topic: 5, title: 'Công việc quản trị cơ sở dữ liệu', desc: 'Nhiệm vụ, phẩm chất DBA, Rubik 3D giải mã và 4 bài tập phân quyền SQL.', link: 'Bai 16 tin 11.html', ready: true },
+      { num: 17, topic: 6, title: 'Quản trị cơ sở dữ liệu trên máy tính', desc: 'Lợi ích quản trị CSDL trên máy tính và làm quen MySQL & HeidiSQL.', link: 'Bai 17 tin 11.html', ready: true },
+      { num: 18, topic: 6, title: 'Thực hành xác định cấu trúc bảng và các trường khoá', desc: 'Tổ chức lại bảng dữ liệu và xác định khoá chính, khoá ngoài.' },
+      { num: 19, topic: 6, title: 'Thực hành tạo lập cơ sở dữ liệu và các bảng', desc: 'Tạo CSDL mymusic và các bảng đơn bằng HeidiSQL.' },
+      { num: 20, topic: 6, title: 'Thực hành tạo lập các bảng có khoá ngoài', desc: 'Thiết lập khoá ngoài tham chiếu giữa các bảng.' },
+      { num: 21, topic: 6, title: 'Thực hành cập nhật và truy xuất dữ liệu các bảng', desc: 'Thêm, sửa, xoá và truy xuất dữ liệu trên các bảng đơn.' },
+      { num: 22, topic: 6, title: 'Thực hành cập nhật bảng dữ liệu có tham chiếu', desc: 'Cập nhật dữ liệu đảm bảo tính toàn vẹn tham chiếu.' },
+      { num: 23, topic: 6, title: 'Thực hành truy xuất dữ liệu qua liên kết các bảng', desc: 'Sử dụng JOIN để truy xuất dữ liệu từ nhiều bảng.' },
+      { num: 24, topic: 6, title: 'Thực hành sao lưu dữ liệu', desc: 'Sao lưu và phục hồi CSDL bằng HeidiSQL.' },
+      { num: 25, topic: 7, title: 'Phần mềm chỉnh sửa ảnh', desc: 'Làm quen giao diện GIMP.' },
+      { num: 26, topic: 7, title: 'Công cụ tinh chỉnh màu sắc và công cụ chọn', desc: 'Điều chỉnh màu sắc và vùng chọn ảnh.' },
+      { num: 27, topic: 7, title: 'Công cụ vẽ và một số ứng dụng', desc: 'Sử dụng layer, công cụ vẽ và ghép ảnh.' },
+      { num: 28, topic: 7, title: 'Tạo ảnh động', desc: 'Tạo ảnh động GIF từ nhiều lớp ảnh tĩnh.' },
+      { num: 29, topic: 7, title: 'Khám phá phần mềm làm phim', desc: 'Làm quen giao diện VideoPad.' },
+      { num: 30, topic: 7, title: 'Biên tập phim', desc: 'Cắt ghép video, thêm hiệu ứng, âm thanh.' },
+      { num: 31, topic: 7, title: 'Thực hành tạo phim hoạt hình', desc: 'Tạo đoạn phim hoạt hình ngắn hoàn chỉnh.' }
     ];
 
-    let activeTopic = 'all';
-    let searchQuery = '';
+    let activeTopic = 'all', searchQuery = '';
 
-    // ==================== TIỆN ÍCH ====================
+    // TỰ ĐỘNG QUÉT CÁC TỆP "Bai X tin 11.html" ĐÃ ĐƯA LÊN GITHUB
+    async function autoDiscoverLessons() {
+      const checkPromises = lessons.map(async (l) => {
+        if (l.ready) return;
+        const candidate = `Bai ${l.num} tin 11.html`;
+        try {
+          const res = await fetch(candidate, { method: 'HEAD', cache: 'no-store' });
+          if (res.ok) {
+            l.ready = true;
+            l.link = candidate;
+          }
+        } catch {}
+      });
+      await Promise.all(checkPromises);
+
+      publishedLessons = lessons.filter(l => l.ready).map(l => l.num).sort((a, b) => a - b);
+      document.getElementById('publishedCountBadge').textContent = `${publishedLessons.length}/${lessons.length} bài đã mở`;
+
+      // Cập nhật card nổi bật & nút nhanh
+      if (publishedLessons.length > 0) {
+        const latestNum = publishedLessons[publishedLessons.length - 1];
+        const latest = lessons.find(l => l.num === latestNum);
+        if (latest) {
+          document.getElementById('featuredTitle').textContent = `Bài ${latest.num}. ${latest.title}`;
+          document.getElementById('featuredDesc').textContent = latest.desc;
+        }
+        const recent = publishedLessons.slice(-3);
+        document.getElementById('featuredQuickLinks').innerHTML = recent.map((n, idx) => {
+          const l = lessons.find(x => x.num === n);
+          const cls = idx === recent.length - 1
+            ? 'py-2 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow transition'
+            : 'py-2 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm transition';
+          return `<a href="${l.link}" onclick="return handleOpenLesson(this.getAttribute('href'))" class="${cls}">Bài ${n}${idx === recent.length - 1 ? ' →' : ''}</a>`;
+        }).join('');
+      }
+
+      // Cập nhật dropdown trong bảng thống kê GV
+      const gvSel = document.getElementById('gvFilterLesson');
+      if (gvSel) {
+        gvSel.innerHTML = `<option value="all">📌 Tổng hợp tất cả (${publishedLessons.length} bài đã mở)</option>` +
+          publishedLessons.map(n => {
+            const l = lessons.find(x => x.num === n);
+            return `<option value="${n}">Bài ${n}. ${l ? l.title : ''}</option>`;
+          }).join('');
+      }
+
+      renderLessons();
+    }
+
     function showToast(msg) {
       const t = document.getElementById('liveToast');
       document.getElementById('liveToastText').textContent = msg;
@@ -446,279 +385,145 @@
       clearTimeout(t._timer);
       t._timer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3500);
     }
-
-    function normalizeText(str) {
-      return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
-    }
-
-    function getStudentKey(name, cls) {
-      return `${cls}__${normalizeText(name.trim()).replace(/\s+/g, '_')}`;
-    }
-
-    function getCurrentStudent() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_STUDENT) || 'null'); } catch { return null; }
-    }
-
-    function getDB() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_DB) || '{}'); } catch { return {}; }
-    }
-
-    function saveDB(db) {
-      localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(db));
-    }
-
+    function normalizeText(str) { return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+    function getStudentKey(name, cls) { return `${cls}__${normalizeText(name.trim()).replace(/\s+/g, '_')}`; }
+    function getCurrentStudent() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_STUDENT) || 'null'); } catch { return null; } }
+    function getDB() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_DB) || '{}'); } catch { return {}; } }
+    function saveDB(db) { localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(db)); }
     async function sha256Hex(str) {
       const buf = new TextEncoder().encode(str);
       const hashBuf = await crypto.subtle.digest('SHA-256', buf);
       return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    // ==================== ĐĂNG NHẬP HỌC SINH ====================
     function updateStudentBadge() {
       const stu = getCurrentStudent();
-      const el = document.getElementById('studentBadgeText');
-      if (stu) {
-        el.textContent = `👤 ${stu.name} (${stu.cls})`;
-      } else {
-        el.textContent = '👤 Đăng nhập học sinh';
-      }
+      document.getElementById('studentBadgeText').textContent = stu ? `👤 ${stu.name} (${stu.cls})` : '👤 Đăng nhập học sinh';
     }
-
     function openLoginModal() {
-      const stu = getCurrentStudent();
-      const closeBtn = document.getElementById('loginCloseBtn');
-      if (stu) {
-        document.getElementById('loginFullName').value = stu.name;
-        document.getElementById('loginClass').value = stu.cls;
-        if (closeBtn) closeBtn.classList.remove('hidden');
-      } else {
-        // Bắt buộc đăng nhập khi chưa có thông tin học sinh
-        if (closeBtn) closeBtn.classList.add('hidden');
-      }
-      const m = document.getElementById('loginModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      const stu = getCurrentStudent(), closeBtn = document.getElementById('loginCloseBtn');
+      if (stu) { document.getElementById('loginFullName').value = stu.name; document.getElementById('loginClass').value = stu.cls; closeBtn.classList.remove('hidden'); }
+      else closeBtn.classList.add('hidden');
+      const m = document.getElementById('loginModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-
     function closeLoginModal() {
-      if (!getCurrentStudent()) {
-        showToast('Em cần nhập Họ tên và chọn Lớp để vào học!');
-        return;
-      }
-      const m = document.getElementById('loginModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
+      if (!getCurrentStudent()) { showToast('Em cần nhập Họ tên và chọn Lớp để vào học!'); return; }
+      const m = document.getElementById('loginModal'); m.classList.add('hidden'); m.classList.remove('flex');
     }
-
     document.getElementById('studentLoginForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = document.getElementById('loginFullName').value.trim();
-      const cls = document.getElementById('loginClass').value;
+      const name = document.getElementById('loginFullName').value.trim(), cls = document.getElementById('loginClass').value;
       if (!name || !cls) return;
-
       const stu = { name, cls, key: getStudentKey(name, cls), loginAt: new Date().toLocaleString('vi-VN') };
       localStorage.setItem(STORAGE_KEY_STUDENT, JSON.stringify(stu));
-
-      // Tạo bản ghi trong CSDL nếu chưa có
       const db = getDB();
-      if (!db[stu.key]) {
-        db[stu.key] = { name, cls, firstLogin: stu.loginAt, lastActive: stu.loginAt, lessons: {} };
-      } else {
-        db[stu.key].lastActive = stu.loginAt;
-      }
+      if (!db[stu.key]) db[stu.key] = { name, cls, firstLogin: stu.loginAt, lastActive: stu.loginAt, lessons: {} };
+      else db[stu.key].lastActive = stu.loginAt;
       saveDB(db);
-
-      updateStudentBadge();
-      closeLoginModal();
-      renderLessons();
-      showToast(`Chào mừng ${name} (${cls})! Đã sẵn sàng lưu tiến độ.`);
+      updateStudentBadge(); closeLoginModal(); renderLessons();
+      showToast(`Chào mừng ${name} (${cls})!`);
     });
-
-    // Kiểm tra đăng nhập trước khi mở bài học
     function handleOpenLesson(url) {
-      if (!getCurrentStudent()) {
-        openLoginModal();
-        showToast('Vui lòng đăng nhập Họ tên và Lớp trước khi vào học!');
-        return false;
-      }
-      window.location.href = url;
-      return true;
+      if (!getCurrentStudent()) { openLoginModal(); showToast('Vui lòng đăng nhập trước khi vào học!'); return false; }
+      window.location.href = url; return true;
     }
 
-    // ==================== XÁC THỰC & THỐNG KÊ GIÁO VIÊN ====================
     function openTeacherAuthModal() {
       document.getElementById('teacherPassInput').value = '';
       document.getElementById('teacherAuthError').classList.add('hidden');
-      const m = document.getElementById('teacherAuthModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      const m = document.getElementById('teacherAuthModal'); m.classList.remove('hidden'); m.classList.add('flex');
       setTimeout(() => document.getElementById('teacherPassInput').focus(), 100);
     }
-
-    function closeTeacherAuthModal() {
-      const m = document.getElementById('teacherAuthModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
+    function closeTeacherAuthModal() { const m = document.getElementById('teacherAuthModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     document.getElementById('teacherAuthForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const input = document.getElementById('teacherPassInput').value;
-      const hash = await sha256Hex(input);
-      // Hỗ trợ so sánh SHA-256 an toàn
-      if (hash === GV_PASSWORD_HASH) {
-        closeTeacherAuthModal();
-        openTeacherDashboard();
-      } else {
-        document.getElementById('teacherAuthError').classList.remove('hidden');
-      }
+      const hash = await sha256Hex(document.getElementById('teacherPassInput').value);
+      if (hash === GV_PASSWORD_HASH) { closeTeacherAuthModal(); openTeacherDashboard(); }
+      else document.getElementById('teacherAuthError').classList.remove('hidden');
     });
-
     function openTeacherDashboard() {
       document.getElementById('cloudUrlInput').value = localStorage.getItem(STORAGE_KEY_CLOUD) || '';
       renderTeacherDashboard();
-      const m = document.getElementById('teacherDashboardModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      const m = document.getElementById('teacherDashboardModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-
-    function closeTeacherDashboard() {
-      const m = document.getElementById('teacherDashboardModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
+    function closeTeacherDashboard() { const m = document.getElementById('teacherDashboardModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
     function getLessonPercent(rec) {
       if (!rec) return 0;
-      let done = 0;
-      if (rec.tab1) done++;
-      if (rec.tab2) done++;
-      if (rec.tab3) done++;
-      if (rec.tab4) done++;
+      let done = 0; if (rec.tab1) done++; if (rec.tab2) done++; if (rec.tab3) done++; if (rec.tab4) done++;
       return Math.round((done / 4) * 100);
     }
 
     function renderTeacherDashboard() {
       const clsFilter = document.getElementById('gvFilterClass').value;
-      const lessonFilter = document.getElementById('gvFilterLesson').value;
+      const lessonFilter = document.getElementById('gvFilterLesson').value || 'all';
       const search = normalizeText(document.getElementById('gvSearchStudent').value.trim());
 
       const db = getDB();
-      let list = Object.values(db).filter(s => {
+      const list = Object.values(db).filter(s => {
         if (clsFilter !== 'all' && s.cls !== clsFilter) return false;
         if (search && !normalizeText(s.name).includes(search)) return false;
         return true;
       }).sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name, 'vi'));
 
-      const headEl = document.getElementById('gvTableHead');
-      const bodyEl = document.getElementById('gvTableBody');
-
-      let completedCount = 0;
-      let inProgressCount = 0;
-      let totalPct = 0;
+      const headEl = document.getElementById('gvTableHead'), bodyEl = document.getElementById('gvTableBody');
+      let completedCount = 0, inProgressCount = 0, totalPct = 0;
 
       if (lessonFilter === 'all') {
-        headEl.innerHTML = `
-          <th class="py-3 px-4 font-bold">Lớp</th>
-          <th class="py-3 px-4 font-bold">Họ và tên</th>
-          <th class="py-3 px-4 font-bold text-center">Bài 16</th>
-          <th class="py-3 px-4 font-bold text-center">Bài 17</th>
-          <th class="py-3 px-4 font-bold text-center">Hoàn thành TB</th>
-          <th class="py-3 px-4 font-bold">Lần học gần nhất</th>
-        `;
+        headEl.innerHTML = `<th class="py-3 px-4 font-bold">Lớp</th><th class="py-3 px-4 font-bold">Họ và tên</th>` +
+          publishedLessons.map(n => `<th class="py-3 px-3 font-bold text-center">Bài ${n}</th>`).join('') +
+          `<th class="py-3 px-4 font-bold text-center">TB</th><th class="py-3 px-4 font-bold">Lần học gần nhất</th>`;
 
         bodyEl.innerHTML = list.length === 0
-          ? `<tr><td colspan="6" class="py-8 text-center text-slate-400">Chưa có dữ liệu học sinh phù hợp.</td></tr>`
+          ? `<tr><td colspan="${publishedLessons.length + 4}" class="py-8 text-center text-slate-400">Chưa có dữ liệu học sinh phù hợp.</td></tr>`
           : list.map(s => {
-              const p16 = getLessonPercent(s.lessons?.['16']);
-              const p17 = getLessonPercent(s.lessons?.['17']);
-              const avg = Math.round((p16 + p17) / PUBLISHED_LESSONS.length);
-              totalPct += avg;
-              if (avg === 100) completedCount++; else inProgressCount++;
-
-              const badge = (p) => p === 100
-                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">100% ✓</span>`
-                : p > 0
-                ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">${p}%</span>`
-                : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 text-xs">Chưa học</span>`;
-
-              return `<tr class="hover:bg-slate-50">
-                <td class="py-3 px-4 font-bold text-blue-700">${s.cls}</td>
-                <td class="py-3 px-4 font-semibold text-slate-900">${s.name}</td>
-                <td class="py-3 px-4 text-center">${badge(p16)}</td>
-                <td class="py-3 px-4 text-center">${badge(p17)}</td>
-                <td class="py-3 px-4 text-center font-bold">${avg}%</td>
-                <td class="py-3 px-4 text-slate-500 text-xs">${s.lastActive || ''}</td>
-              </tr>`;
+              let sum = 0;
+              const cells = publishedLessons.map(n => {
+                const p = getLessonPercent(s.lessons?.[String(n)]); sum += p;
+                if (p === 100) return `<td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">100% ✓</span></td>`;
+                if (p > 0) return `<td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">${p}%</span></td>`;
+                return `<td class="py-3 px-3 text-center"><span class="text-slate-300 text-xs">Chưa</span></td>`;
+              }).join('');
+              const avg = publishedLessons.length ? Math.round(sum / publishedLessons.length) : 0;
+              totalPct += avg; if (avg === 100) completedCount++; else inProgressCount++;
+              return `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold text-blue-700">${s.cls}</td><td class="py-3 px-4 font-semibold text-slate-900">${s.name}</td>${cells}<td class="py-3 px-4 text-center font-bold">${avg}%</td><td class="py-3 px-4 text-slate-500 text-xs">${s.lastActive || ''}</td></tr>`;
             }).join('');
       } else {
-        headEl.innerHTML = `
-          <th class="py-3 px-3 font-bold">Lớp</th>
-          <th class="py-3 px-3 font-bold">Họ và tên</th>
-          <th class="py-3 px-2 font-bold text-center">01 Khởi động</th>
-          <th class="py-3 px-2 font-bold text-center">02 Khám phá</th>
-          <th class="py-3 px-2 font-bold text-center">03 Rubik 3D</th>
-          <th class="py-3 px-2 font-bold text-center">04 Vận dụng</th>
-          <th class="py-3 px-3 font-bold text-center">XP / SQL</th>
-          <th class="py-3 px-3 font-bold text-center">Trạng thái</th>
-        `;
-
+        headEl.innerHTML = `<th class="py-3 px-3 font-bold">Lớp</th><th class="py-3 px-3 font-bold">Họ và tên</th><th class="py-3 px-2 font-bold text-center">01 Khởi động</th><th class="py-3 px-2 font-bold text-center">02 Khám phá</th><th class="py-3 px-2 font-bold text-center">03 Rubik 3D</th><th class="py-3 px-2 font-bold text-center">04 Vận dụng</th><th class="py-3 px-3 font-bold text-center">XP / SQL</th><th class="py-3 px-3 font-bold text-center">Trạng thái</th>`;
         bodyEl.innerHTML = list.length === 0
           ? `<tr><td colspan="8" class="py-8 text-center text-slate-400">Chưa có dữ liệu học sinh phù hợp.</td></tr>`
           : list.map(s => {
-              const r = s.lessons?.[lessonFilter] || {};
-              const pct = getLessonPercent(r);
-              totalPct += pct;
-              if (pct === 100) completedCount++; else inProgressCount++;
-
+              const r = s.lessons?.[lessonFilter] || {}, pct = getLessonPercent(r);
+              totalPct += pct; if (pct === 100) completedCount++; else inProgressCount++;
               const ic = (ok) => ok ? `<span class="text-emerald-600 font-extrabold">✓ Xong</span>` : `<span class="text-slate-300">Chưa</span>`;
-              const status = pct === 100
-                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">Hoàn thiện</span>`
-                : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">Chưa hoàn thiện (${pct}%)</span>`;
-
-              return `<tr class="hover:bg-slate-50">
-                <td class="py-3 px-3 font-bold text-blue-700">${s.cls}</td>
-                <td class="py-3 px-3 font-semibold text-slate-900">${s.name}</td>
-                <td class="py-3 px-2 text-center text-xs">${ic(r.tab1)}</td>
-                <td class="py-3 px-2 text-center text-xs">${ic(r.tab2)}</td>
-                <td class="py-3 px-2 text-center text-xs">${ic(r.tab3)}</td>
-                <td class="py-3 px-2 text-center text-xs">${ic(r.tab4)}</td>
-                <td class="py-3 px-3 text-center text-xs font-mono">${r.xp || 0} XP / ${r.sqlPassed || 0}/4</td>
-                <td class="py-3 px-3 text-center">${status}</td>
-              </tr>`;
+              const st = pct === 100 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">Hoàn thiện</span>` : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">Chưa xong (${pct}%)</span>`;
+              return `<tr class="hover:bg-slate-50"><td class="py-3 px-3 font-bold text-blue-700">${s.cls}</td><td class="py-3 px-3 font-semibold text-slate-900">${s.name}</td><td class="py-3 px-2 text-center text-xs">${ic(r.tab1)}</td><td class="py-3 px-2 text-center text-xs">${ic(r.tab2)}</td><td class="py-3 px-2 text-center text-xs">${ic(r.tab3)}</td><td class="py-3 px-2 text-center text-xs">${ic(r.tab4)}</td><td class="py-3 px-3 text-center text-xs font-mono">${r.xp || 0} XP / ${r.sqlPassed || 0}/4</td><td class="py-3 px-3 text-center">${st}</td></tr>`;
             }).join('');
       }
-
       document.getElementById('kpiTotalStudents').textContent = list.length;
       document.getElementById('kpiCompleted').textContent = completedCount;
       document.getElementById('kpiInProgress').textContent = inProgressCount;
       document.getElementById('kpiAvgRate').textContent = list.length > 0 ? `${Math.round(totalPct / list.length)}%` : '0%';
     }
 
-    // ==================== XUẤT / NHẬP CSV & GOOGLE SHEETS ====================
     function exportCSV() {
-      const db = getDB();
-      const rows = Object.values(db);
+      const db = getDB(), rows = Object.values(db);
       if (rows.length === 0) { showToast('Chưa có dữ liệu để xuất CSV!'); return; }
-
-      const headers = [
-        'Lop', 'HoTen', 'LanHocGanNhat',
-        'Bai16_Tab1', 'Bai16_Tab2', 'Bai16_Tab3', 'Bai16_Tab4', 'Bai16_XP', 'Bai16_SQL',
-        'Bai17_Tab1', 'Bai17_Tab2', 'Bai17_Tab3', 'Bai17_Tab4', 'Bai17_XP', 'Bai17_SQL'
-      ];
-      const csvLines = ['\uFEFF' + headers.join(',')];
+      const headers = ['Lop', 'HoTen', 'LanHocGanNhat'];
+      publishedLessons.forEach(n => headers.push(`Bai${n}_Tab1`, `Bai${n}_Tab2`, `Bai${n}_Tab3`, `Bai${n}_Tab4`, `Bai${n}_XP`, `Bai${n}_SQL`));
+      const lines = ['﻿' + headers.join(',')];
       rows.forEach(s => {
-        const b16 = s.lessons?.['16'] || {};
-        const b17 = s.lessons?.['17'] || {};
-        csvLines.push([
-          s.cls, `"${s.name.replace(/"/g, '""')}"`, `"${s.lastActive || ''}"`,
-          b16.tab1 ? 1 : 0, b16.tab2 ? 1 : 0, b16.tab3 ? 1 : 0, b16.tab4 ? 1 : 0, b16.xp || 0, b16.sqlPassed || 0,
-          b17.tab1 ? 1 : 0, b17.tab2 ? 1 : 0, b17.tab3 ? 1 : 0, b17.tab4 ? 1 : 0, b17.xp || 0, b17.sqlPassed || 0
-        ].join(','));
+        const vals = [s.cls, `"${s.name.replace(/"/g, '""')}"`, `"${s.lastActive || ''}"`];
+        publishedLessons.forEach(n => {
+          const b = s.lessons?.[String(n)] || {};
+          vals.push(b.tab1 ? 1 : 0, b.tab2 ? 1 : 0, b.tab3 ? 1 : 0, b.tab4 ? 1 : 0, b.xp || 0, b.sqlPassed || 0);
+        });
+        lines.push(vals.join(','));
       });
-
-      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `thong_ke_tin11_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Đã xuất file CSV thành công!');
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `thong_ke_tin11_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+      showToast('Đã xuất file CSV!');
     }
 
     function importCSV(e) {
@@ -726,125 +531,75 @@
       const reader = new FileReader();
       reader.onload = () => {
         const lines = reader.result.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return;
+        const headers = lines[0].split(',').map(h => h.trim());
         const db = getDB();
         for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
+          const cols = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
           if (cols.length < 3) continue;
-          const cls = cols[0].replace(/"/g, '').trim();
-          const name = cols[1].replace(/"/g, '').trim();
+          const cls = cols[0].replace(/"/g, '').trim(), name = cols[1].replace(/"/g, '').trim();
           const key = getStudentKey(name, cls);
-          db[key] = {
-            name, cls, lastActive: cols[2]?.replace(/"/g, '') || '',
-            lessons: {
-              '16': { tab1: cols[3]==='1', tab2: cols[4]==='1', tab3: cols[5]==='1', tab4: cols[6]==='1', xp: +cols[7]||0, sqlPassed: +cols[8]||0 },
-              '17': { tab1: cols[9]==='1', tab2: cols[10]==='1', tab3: cols[11]==='1', tab4: cols[12]==='1', xp: +cols[13]||0, sqlPassed: +cols[14]||0 }
+          db[key] = db[key] || { name, cls, lastActive: cols[2]?.replace(/"/g, '') || '', lessons: {} };
+          headers.forEach((h, idx) => {
+            const m = h.match(/^Bai(\d+)_(Tab1|Tab2|Tab3|Tab4|XP|SQL)$/);
+            if (m && cols[idx] !== undefined) {
+              const ln = m[1], f = m[2];
+              db[key].lessons[ln] = db[key].lessons[ln] || {};
+              if (f === 'XP') db[key].lessons[ln].xp = +cols[idx] || 0;
+              else if (f === 'SQL') db[key].lessons[ln].sqlPassed = +cols[idx] || 0;
+              else db[key].lessons[ln][f.toLowerCase()] = cols[idx] === '1';
             }
-          };
+          });
         }
-        saveDB(db);
-        renderTeacherDashboard();
-        showToast('Đã nhập dữ liệu CSV thành công!');
+        saveDB(db); renderTeacherDashboard(); showToast('Đã nhập file CSV thành công!');
       };
       reader.readAsText(file, 'utf-8');
     }
 
-    function saveCloudUrl() {
-      const url = document.getElementById('cloudUrlInput').value.trim();
-      localStorage.setItem(STORAGE_KEY_CLOUD, url);
-      showToast(url ? 'Đã lưu URL đồng bộ Google Sheets!' : 'Đã xóa URL đồng bộ.');
-    }
-
+    function saveCloudUrl() { const url = document.getElementById('cloudUrlInput').value.trim(); localStorage.setItem(STORAGE_KEY_CLOUD, url); showToast(url ? 'Đã lưu URL đồng bộ!' : 'Đã xóa URL.'); }
     async function syncFromGoogleSheet() {
-      const url = localStorage.getItem(STORAGE_KEY_CLOUD);
-      if (!url) { showToast('Hãy dán URL Google Apps Script ở mục Cấu hình bên dưới trước!'); return; }
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data && typeof data === 'object') {
-          const db = getDB();
-          Object.assign(db, data);
-          saveDB(db);
-          renderTeacherDashboard();
-          showToast('Đã đồng bộ dữ liệu từ Google Sheets!');
-        }
-      } catch {
-        showToast('Không thể kết nối Google Sheets. Kiểm tra lại URL Web App!');
-      }
+      const url = localStorage.getItem(STORAGE_KEY_CLOUD); if (!url) { showToast('Hãy dán URL Google Apps Script trước!'); return; }
+      try { const res = await fetch(url); const data = await res.json(); if (data && typeof data === 'object') { const db = getDB(); Object.assign(db, data); saveDB(db); renderTeacherDashboard(); showToast('Đã đồng bộ từ Cloud!'); } }
+      catch { showToast('Không thể kết nối Google Sheets!'); }
     }
+    function clearAllLocalData() { if (!confirm('Xóa toàn bộ dữ liệu trên trình duyệt này?')) return; localStorage.removeItem(STORAGE_KEY_DB); renderTeacherDashboard(); showToast('Đã xóa dữ liệu.'); }
 
-    function clearAllLocalData() {
-      if (!confirm('Xóa toàn bộ dữ liệu thống kê đang lưu trên trình duyệt này?')) return;
-      localStorage.removeItem(STORAGE_KEY_DB);
-      renderTeacherDashboard();
-      showToast('Đã xóa dữ liệu trên máy.');
-    }
-
-    // ==================== GIAO DIỆN DANH SÁCH BÀI HỌC ====================
     function renderTopicFilters() {
       document.getElementById('topicFilters').innerHTML = topics.map(t => {
         const count = t.id === 'all' ? lessons.length : lessons.filter(l => l.topic === t.id).length;
         const isActive = activeTopic === t.id;
-        return `<button type="button" onclick="selectTopic(${typeof t.id === 'string' ? `'${t.id}'` : t.id})"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
-            isActive ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50/50'
-          }"><span>${t.icon}</span><span>${t.label}</span><span class="px-1.5 py-0.5 rounded-md text-[11px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">(${count})</span></button>`;
+        return `<button type="button" onclick="selectTopic(${typeof t.id === 'string' ? `'${t.id}'` : t.id})" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${isActive ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50/50'}"><span>${t.icon}</span><span>${t.label}</span><span class="px-1.5 py-0.5 rounded-md text-[11px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">(${count})</span></button>`;
       }).join('');
     }
-
     function renderLessons() {
-      const stu = getCurrentStudent();
-      const db = getDB();
-      const stuRec = stu ? db[stu.key] : null;
-
+      const stu = getCurrentStudent(), db = getDB(), stuRec = stu ? db[stu.key] : null;
       const q = normalizeText(searchQuery.trim());
-      const filtered = lessons.filter(lesson => {
-        const matchTopic = activeTopic === 'all' || lesson.topic === activeTopic;
-        if (!matchTopic) return false;
-        if (!q) return true;
-        return normalizeText(`bai ${lesson.num} ${lesson.title} ${lesson.desc}`).includes(q);
-      });
-
+      const filtered = lessons.filter(l => (activeTopic === 'all' || l.topic === activeTopic) && (!q || normalizeText(`bai ${l.num} ${l.title} ${l.desc}`).includes(q)));
       document.getElementById('lessonCounter').textContent = `Hiển thị ${filtered.length}/${lessons.length} bài học`;
-      const grid = document.getElementById('lessonGrid');
-      const empty = document.getElementById('emptyState');
-
+      const grid = document.getElementById('lessonGrid'), empty = document.getElementById('emptyState');
       if (filtered.length === 0) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
-
-      grid.innerHTML = filtered.map(lesson => {
-        const topicObj = topics.find(t => t.id === lesson.topic);
-        const isReady = Boolean(lesson.ready && lesson.link);
-        const pct = isReady && stuRec ? getLessonPercent(stuRec.lessons?.[String(lesson.num)]) : 0;
-
-        const onClickAttr = isReady ? `onclick="return handleOpenLesson('${lesson.link}')"` : `onclick="openLessonModal(${lesson.num})"`;
-
-        return `<div ${onClickAttr} class="cursor-pointer group bg-white rounded-2xl border ${isReady ? 'border-blue-200' : 'border-slate-200/90'} p-5 card-hover flex flex-col justify-between h-full">
+      grid.innerHTML = filtered.map(l => {
+        const topicObj = topics.find(t => t.id === l.topic), isReady = Boolean(l.ready && l.link);
+        const pct = isReady && stuRec ? getLessonPercent(stuRec.lessons?.[String(l.num)]) : 0;
+        const attr = isReady ? `onclick="return handleOpenLesson('${l.link}')"` : `onclick="openLessonModal(${l.num})"`;
+        return `<div ${attr} class="cursor-pointer group bg-white rounded-2xl border ${isReady ? 'border-blue-200' : 'border-slate-200/90'} p-5 card-hover flex flex-col justify-between h-full">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${isReady ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}">Bài ${lesson.num}</span>
-              ${isReady
-                ? (pct === 100
-                    ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">✓ Hoàn thành</span>`
-                    : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">● Đã xuất bản</span>`)
-                : `<span class="text-[11px] font-medium text-slate-400">${topicObj ? topicObj.label : ''}</span>`
-              }
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${isReady ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}">Bài ${l.num}</span>
+              ${isReady ? (pct === 100 ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">✓ Hoàn thành</span>` : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">● Đã xuất bản</span>`) : `<span class="text-[11px] font-medium text-slate-400">${topicObj ? topicObj.label : ''}</span>`}
             </div>
-            <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug group-hover:text-blue-600 transition">${lesson.title}</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">${lesson.desc}</p>
-            ${isReady && stu ? `
-              <div class="pt-1 space-y-1">
-                <div class="flex justify-between text-[11px] font-semibold text-slate-500"><span>Tiến độ của em</span><span>${pct}%</span></div>
-                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
-              </div>` : ''}
+            <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug group-hover:text-blue-600 transition">${l.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">${l.desc}</p>
+            ${isReady && stu ? `<div class="pt-1 space-y-1"><div class="flex justify-between text-[11px] font-semibold text-slate-500"><span>Tiến độ của em</span><span>${pct}%</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div></div>` : ''}
           </div>
           <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
             <span class="text-xs font-medium text-slate-400">${topicObj ? topicObj.label : ''}</span>
-            ${isReady ? `<span class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue-600 group-hover:translate-x-0.5 transition">Học tương tác →</span>` : `<span class="text-xs font-semibold text-slate-400">Đang biên soạn</span>`}
+            ${isReady ? `<span class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue-600">Học tương tác →</span>` : `<span class="text-xs font-semibold text-slate-400">Đang biên soạn</span>`}
           </div>
         </div>`;
       }).join('');
     }
-
     function selectTopic(id) { activeTopic = id; renderTopicFilters(); renderLessons(); }
     function openLessonModal(num) {
       const l = lessons.find(x => x.num === num); if (!l) return;
@@ -853,39 +608,16 @@
       document.getElementById('modalTitle').textContent = `Bài ${l.num}. ${l.title}`;
       const m = document.getElementById('infoModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-    function closeLessonModal() { const m = document.getElementById('infoModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    document.getElementById('closeModalBtn').addEventListener('click', () => { const m = document.getElementById('infoModal'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery); renderLessons(); });
+    document.getElementById('clearSearchBtn').addEventListener('click', () => { searchQuery = ''; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderLessons(); });
+    document.getElementById('resetAllBtn').addEventListener('click', () => { activeTopic = 'all'; searchQuery = ''; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderTopicFilters(); renderLessons(); });
 
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      document.getElementById('clearSearchBtn').classList.toggle('hidden', searchQuery.length === 0);
-      renderLessons();
-    });
-    document.getElementById('clearSearchBtn').addEventListener('click', () => {
-      searchQuery = ''; document.getElementById('searchInput').value = '';
-      document.getElementById('clearSearchBtn').classList.add('hidden'); renderLessons();
-    });
-    document.getElementById('resetAllBtn').addEventListener('click', () => {
-      activeTopic = 'all'; searchQuery = ''; document.getElementById('searchInput').value = '';
-      document.getElementById('clearSearchBtn').classList.add('hidden'); renderTopicFilters(); renderLessons();
-    });
-    document.getElementById('closeModalBtn').addEventListener('click', closeLessonModal);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeLessonModal();
-        closeTeacherAuthModal();
-        if (getCurrentStudent()) closeLoginModal();
-      }
-    });
-
-    // Khởi tạo
     updateStudentBadge();
     renderTopicFilters();
     renderLessons();
-
-    // Tự động bật cửa sổ bắt buộc đăng nhập nếu học sinh chưa đăng nhập
-    if (!getCurrentStudent()) {
-      openLoginModal();
-    }
+    autoDiscoverLessons();
+    if (!getCurrentStudent()) openLoginModal();
   </script>
 </body>
 </html>
