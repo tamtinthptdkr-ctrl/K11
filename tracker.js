@@ -8,6 +8,7 @@
   const STORAGE_KEY_DB = "tin11_progress_db_v1";
   const STORAGE_KEY_CLOUD = "tin11_cloud_sheet_url";
   const SESSION_KEY_TEACHER = "tin11_teacher_authenticated";
+  const DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbzaCQyw7mfFKHvYuGAdrc5EtI8FN_Q1KtUN5hj2NXY2dsz6_fDsud5zDxRPDNRVqEr0/exec";
 
   function isTeacherAuthenticated() {
     try {
@@ -105,7 +106,7 @@
 
     if (sig !== lastSignature || forceCloud) {
       lastSignature = sig;
-      const cloudUrl = localStorage.getItem(STORAGE_KEY_CLOUD) || "https://google.com";
+      const cloudUrl = (localStorage.getItem(STORAGE_KEY_CLOUD) || DEFAULT_CLOUD_URL).trim();
       if (cloudUrl) {
         clearTimeout(cloudTimer);
         cloudTimer = setTimeout(() => {
