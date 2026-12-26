@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Bảng Thống Kê Học Tập – Tin học 11 (GV)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
   <style>
-    body { font-family: 'Be Vietnam Pro', sans-serif; }
+    body { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
@@ -24,7 +25,7 @@
       </div>
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Mật khẩu quản trị</label>
+          <label for="passInput" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Mật khẩu quản trị</label>
           <input type="password" id="passInput" required placeholder="Nhập mật khẩu GV..."
             class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
           <p id="errMsg" class="hidden text-xs text-rose-600 font-semibold mt-1.5">Mật khẩu không chính xác!</p>
@@ -59,7 +60,7 @@
     <!-- Bộ lọc -->
     <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div>
-        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Lọc theo lớp</label>
+        <label for="filterClass" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Lọc theo lớp</label>
         <select id="filterClass" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
           <option value="all">Tất cả (11A1 – 11A8)</option>
           <option value="11A1">11A1</option><option value="11A2">11A2</option>
@@ -69,11 +70,11 @@
         </select>
       </div>
       <div>
-        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Chọn bài học xem chi tiết</label>
+        <label for="filterLesson" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Chọn bài học xem chi tiết</label>
         <select id="filterLesson" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white"></select>
       </div>
       <div>
-        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tìm học sinh</label>
+        <label for="searchStudent" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tìm học sinh</label>
         <input type="text" id="searchStudent" oninput="renderTable()" placeholder="Nhập tên học sinh..."
           class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
       </div>
@@ -116,10 +117,11 @@
 
     <!-- Cấu hình URL -->
     <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-2">
-      <p class="text-xs font-bold text-slate-700">⚙ Đường dẫn Google Apps Script Web App URL</p>
+      <label for="cloudUrlInput" class="block text-xs font-bold text-slate-700">⚙ Đường dẫn Google Apps Script Web App URL</label>
       <div class="flex flex-col sm:flex-row gap-2">
         <input type="text" id="cloudUrlInput" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
         <button onclick="saveUrl()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm">Lưu cấu hình</button>
+        <button onclick="openWebAppInTab()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm">Mở /exec</button>
       </div>
       <p id="cloudStatusText" class="text-[11px] text-slate-500">Nếu gặp lỗi kết nối, hãy kiểm tra Deploy Web App: Execute as = <strong>Me</strong>, Who has access = <strong>Anyone</strong>.</p>
     </div>
@@ -239,6 +241,11 @@
       showToast(u ? "Đã lưu URL đồng bộ!" : "Đã xóa URL.");
     }
 
+    function openWebAppInTab() {
+      const u = (document.getElementById("cloudUrlInput").value.trim() || DEFAULT_CLOUD_URL);
+      if (u && u.startsWith("http")) window.open(u, "_blank", "noopener,noreferrer");
+    }
+
     function parseJsonp(url) {
       return new Promise((resolve, reject) => {
         const cbName = "__tin11_gv_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
@@ -265,20 +272,28 @@
       btn.disabled = true;
 
       let data = null;
+      let fetchReason = "";
       try {
         const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, {
           method: "GET",
           redirect: "follow",
           cache: "no-store"
         });
+        const text = await res.text();
         if (!res.ok) throw new Error("HTTP " + res.status);
-        data = await res.json();
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error("Phản hồi không phải JSON (có thể là trang đăng nhập Google / HTML)");
+        }
       } catch (fetchErr) {
+        fetchReason = fetchErr && fetchErr.message ? fetchErr.message : String(fetchErr);
         try {
           data = await parseJsonp(url);
         } catch (jsonpErr) {
+          const jsonpReason = jsonpErr && jsonpErr.message ? jsonpErr.message : String(jsonpErr);
           console.error(fetchErr, jsonpErr);
-          statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi kết nối Cloud:</span> Không thể đọc dữ liệu từ Web App. Hãy kiểm tra Deploy: <strong>Execute as = Me</strong>, <strong>Who has access = Anyone</strong>, và mở thử link <code>/exec</code> trực tiếp trên tab mới.`;
+          statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi kết nối Cloud (${fetchReason} / ${jsonpReason}):</span> Hãy bấm <strong>Mở /exec</strong>. Nếu thấy trang đăng nhập Google hoặc lỗi 401/403/404 nghĩa là chưa Deploy đúng quyền <strong>Anyone</strong> hoặc link <code>/exec</code> đã cũ sau khi sửa code.`;
           showToast("Lỗi kết nối Google Sheets! Kiểm tra lại quyền truy cập Web App.");
           btn.textContent = "↻ Đồng bộ Cloud";
           btn.disabled = false;
