@@ -6,7 +6,6 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <!-- Tránh lỗi 404 favicon.ico trên GitHub Pages -->
   <link rel="icon" href="data:,">
   <title>Tin học 11 – Kết nối tri thức | Thư viện bài học tương tác</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,11 +47,9 @@
         <button id="studentBadgeBtn" type="button" onclick="openLoginModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-semibold text-xs sm:text-sm transition">
           <span id="studentBadgeText">👤 Đăng nhập học sinh</span>
         </button>
-                <button id="teacherBtn" type="button" onclick="openTeacherAuthModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+        <button id="teacherBtn" type="button" onclick="openTeacherAuthModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
           <span>🔒 Dành cho GV</span>
         </button>
-
-        <!-- Nút chuyển nhanh sang trang thống kê riêng -->
         <a href="thongke.html"
            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow-sm transition">
           <span>📊 Trang thống kê</span>
@@ -122,7 +119,7 @@
     </section>
   </main>
 
-  <!-- MODAL 1: ĐĂNG NHẬP HỌC SINH (CÓ NÚT VÀO CHẾ ĐỘ GIÁO VIÊN TRỰC TIẾP) -->
+  <!-- MODAL 1: ĐĂNG NHẬP HỌC SINH -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5">
       <div class="flex items-start justify-between gap-3">
@@ -263,7 +260,7 @@
     </div>
   </div>
 
-  <!-- MODAL XÁC NHẬN XÓA DỮ LIỆU (KHÔNG DÙNG confirm()) -->
+  <!-- MODAL XÁC NHẬN XÓA DỮ LIỆU -->
   <div id="confirmClearModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-4">
       <h3 class="text-lg font-extrabold text-slate-900">Xác nhận xóa dữ liệu</h3>
@@ -303,14 +300,14 @@
   </footer>
 
   <script>
-    const GV_PASSWORD_HASH = "e7a99923f6741827b26802975d24c4f41046f020671e5b5d83b928b517f0f296"; // SHA-256 của "gv11@2026"
+    const GV_PASSWORD_HASH = "e7a99923f6741827b26802975d24c4f41046f020671e5b5d83b928b517f0f296";
     const GV_DEFAULT_PASS = "gv11@2026";
     const STORAGE_KEY_STUDENT = "tin11_current_student";
     const STORAGE_KEY_DB = "tin11_progress_db_v1";
     const STORAGE_KEY_CLOUD = "tin11_cloud_sheet_url";
-    if (!localStorage.getItem(STORAGE_KEY_CLOUD)) { localStorage.setItem(STORAGE_KEY_CLOUD, "https://script.google.com/macros/s/AKfycbzaCQyw7mfFKHvYuGAdrc5EtI8FN_Q1KtUN5hj2NXY2dsz6_fDsud5zDxRPDNRVqEr0/exec"); }
-
     const DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbzaCQyw7mfFKHvYuGAdrc5EtI8FN_Q1KtUN5hj2NXY2dsz6_fDsud5zDxRPDNRVqEr0/exec";
+    if (!localStorage.getItem(STORAGE_KEY_CLOUD)) { localStorage.setItem(STORAGE_KEY_CLOUD, DEFAULT_CLOUD_URL); }
+
     const SESSION_KEY_TEACHER = "tin11_teacher_authenticated";
 
     function isTeacherAuthenticated() {
@@ -366,7 +363,6 @@
 
     let activeTopic = 'all', searchQuery = '';
 
-    // Đọc danh sách bài đã mở từ lessons.json (không gửi HEAD dò 31 bài để tránh 404 trong Console)
     async function loadPublishedLessons() {
       let nums = [16, 17];
       try {
@@ -379,9 +375,7 @@
             nums = data.published.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 31);
           }
         }
-      } catch {
-        // Fallback giữ mặc định [16, 17] nếu chưa có lessons.json
-      }
+      } catch {}
 
       const setNums = new Set(nums);
       lessons.forEach(l => {
@@ -430,8 +424,13 @@
       clearTimeout(t._timer);
       t._timer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3500);
     }
-    function normalizeText(str) { return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
-    function getStudentKey(name, cls) { return `${cls}__${normalizeText(name.trim()).replace(/\s+/g, '_')}`; }
+    function normalizeText(str) { return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+    function getStudentKey(name, cls) {
+      const cleanName = String(name || '').trim().toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      return `${String(cls || '').trim().toUpperCase()}__${cleanName}`;
+    }
     function getCurrentStudent() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_STUDENT) || 'null'); } catch { return null; } }
     function getDB() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_DB) || '{}'); } catch { return {}; } }
     function saveDB(db) { localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(db)); }
@@ -532,10 +531,10 @@
     });
 
     function openTeacherDashboard() {
-  document.getElementById('cloudUrlInput').value = localStorage.getItem(STORAGE_KEY_CLOUD) || DEFAULT_CLOUD_URL;
-  renderTeacherDashboard();
-  const m = document.getElementById('teacherDashboardModal'); m.classList.remove('hidden'); m.classList.add('flex');
-}
+      document.getElementById('cloudUrlInput').value = localStorage.getItem(STORAGE_KEY_CLOUD) || DEFAULT_CLOUD_URL;
+      renderTeacherDashboard();
+      const m = document.getElementById('teacherDashboardModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
     function closeTeacherDashboard() { const m = document.getElementById('teacherDashboardModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
     function getLessonPercent(rec) {
@@ -647,27 +646,44 @@
     }
 
     function saveCloudUrl() { const url = document.getElementById('cloudUrlInput').value.trim(); localStorage.setItem(STORAGE_KEY_CLOUD, url); showToast(url ? 'Đã lưu URL đồng bộ!' : 'Đã xóa URL.'); }
-    async function syncFromGoogleSheet() {
-  const url = localStorage.getItem(STORAGE_KEY_CLOUD) || DEFAULT_CLOUD_URL;
-  if (!url) { showToast('Hãy dán URL Google Apps Script trước!'); return; }
-  showToast('Đang tải dữ liệu từ Google Sheets...');
-  try {
-    const res = await fetch(url, { redirect: 'follow' });
-    const data = await res.json();
-    if (data && typeof data === 'object' && !Array.isArray(data)) {
-      const db = getDB();
-      Object.assign(db, data);
-      saveDB(db);
-      renderTeacherDashboard();
-      showToast(`Đã đồng bộ ${Object.keys(data).length} học sinh từ Cloud!`);
-    } else {
-      showToast('Dữ liệu từ Google Sheets không hợp lệ!');
+
+    function parseJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__tin11_idx_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const sep = url.includes('?') ? '&' : '?';
+        const timer = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, 12000);
+        function cleanup() { clearTimeout(timer); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error('JSONP error')); };
+        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
     }
-  } catch (err) {
-    console.error(err);
-    showToast('Không thể kết nối Google Sheets!');
-  }
-}
+
+    async function syncFromGoogleSheet() {
+      const url = localStorage.getItem(STORAGE_KEY_CLOUD) || DEFAULT_CLOUD_URL;
+      if (!url) { showToast('Hãy dán URL Google Apps Script trước!'); return; }
+      showToast('Đang tải dữ liệu từ Google Sheets...');
+      let data = null;
+      try {
+        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, { redirect: 'follow', cache: 'no-store' });
+        data = await res.json();
+      } catch {
+        try { data = await parseJsonp(url); } catch (err) { console.error(err); showToast('Không thể kết nối Google Sheets!'); return; }
+      }
+      if (data && typeof data === 'object' && !Array.isArray(data) && !data.status) {
+        const db = getDB();
+        for (const [k, v] of Object.entries(data)) {
+          if (v && v.cls && v.name) db[getStudentKey(v.name, v.cls)] = Object.assign({}, v, { key: getStudentKey(v.name, v.cls) });
+        }
+        saveDB(db);
+        renderTeacherDashboard();
+        showToast(`Đã đồng bộ ${Object.keys(data).length} học sinh từ Cloud!`);
+      } else {
+        showToast('Dữ liệu từ Google Sheets không hợp lệ!');
+      }
+    }
 
     function clearAllLocalData() {
       const m = document.getElementById('confirmClearModal');
