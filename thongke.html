@@ -272,26 +272,15 @@
       btn.disabled = true;
 
       let data = null;
-      let errReason = "";
       try {
-        const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, {
-          redirect: "follow",
-          cache: "no-store"
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        data = await res.json();
-      } catch (fetchErr) {
-        try {
-          data = await parseJsonp(url);
-        } catch (jsonpErr) {
-          errReason = jsonpErr?.message || fetchErr?.message || "Unknown error";
-          console.error(fetchErr, jsonpErr);
-          statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi kết nối Cloud (${errReason}):</span> Hãy bấm <strong>Mở /exec</strong> kiểm tra quyền truy cập Web App (<strong>Me</strong> / <strong>Anyone</strong>).`;
-          showToast("Lỗi kết nối Google Sheets! Kiểm tra lại quyền truy cập Web App.");
-          btn.textContent = "↻ Đồng bộ Cloud";
-          btn.disabled = false;
-          return;
-        }
+        data = await parseJsonp(url);
+      } catch (jsonpErr) {
+        const errReason = jsonpErr?.message || "JSONP failed";
+        statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi kết nối Cloud (${errReason}):</span> Vui lòng mở Google Apps Script → <strong>Triển khai → Quản lý triển khai → Sửa (bút chì) → Phiên bản mới → Triển khai</strong> (quyền: <strong>Tôi / Bất kỳ ai</strong>).`;
+        showToast("Chưa kết nối được Google Sheets! Kiểm tra lại Phiên bản mới trên Apps Script.");
+        btn.textContent = "↻ Đồng bộ Cloud";
+        btn.disabled = false;
+        return;
       }
 
       if (data && data.status === "error") {
