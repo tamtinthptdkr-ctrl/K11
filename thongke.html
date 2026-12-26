@@ -272,20 +272,18 @@
       btn.disabled = true;
 
       let data = null;
-      let fetchReason = "";
+      let jsonpReason = "";
       try {
-        const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, {
-          method: "GET",
-          redirect: "follow",
-          cache: "no-store"
-        });
-        const text = await res.text();
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        try {
-          data = JSON.parse(text);
-        } catch {
-          throw new Error("Phản hồi không phải JSON (có thể là trang đăng nhập Google / HTML)");
-        }
+        data = await parseJsonp(url);
+      } catch (jsonpErr) {
+        jsonpReason = jsonpErr && jsonpErr.message ? jsonpErr.message : String(jsonpErr);
+        console.error(jsonpErr);
+        statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi kết nối Cloud (${jsonpReason}):</span> Hãy bấm <strong>Mở /exec</strong>. Nếu thấy trang đăng nhập Google / 401 / 403 / 404 thì vào Apps Script &gt; Deploy &gt; Manage deployments &gt; New version (<strong>Me</strong> / <strong>Anyone</strong>). Nếu /exec đã trả JSON thì kiểm tra trình duyệt/extension chặn script.`;
+        showToast("Lỗi kết nối Google Sheets! Kiểm tra lại quyền truy cập Web App.");
+        btn.textContent = "↻ Đồng bộ Cloud";
+        btn.disabled = false;
+        return;
+      }
       } catch (fetchErr) {
         fetchReason = fetchErr && fetchErr.message ? fetchErr.message : String(fetchErr);
         try {
