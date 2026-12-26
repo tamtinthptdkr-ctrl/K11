@@ -112,6 +112,9 @@
   }
 
   window.addEventListener("DOMContentLoaded", () => {
+    if (sessionStorage.getItem("tin11_teacher_authenticated") === "1") {
+      return;
+    }
     const stu = getStudent();
     if (!stu) {
       // Nếu học sinh mở thẳng link bài học mà chưa đăng nhập, chuyển về index.html
