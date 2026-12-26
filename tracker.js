@@ -18,7 +18,6 @@
     }
   }
 
-  // Tự động nhận diện số bài từ tên file (VD: "Bai 16 tin 11.html" -> "16") hoặc <title>
   function detectLessonNumber() {
     const path = decodeURIComponent(window.location.pathname);
     let m = path.match(/bai[\s_-]*(\d+)/i);
@@ -49,9 +48,7 @@
   function saveDB(db) {
     try {
       localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(db));
-    } catch {
-      // Bỏ qua nếu bộ nhớ trình duyệt đầy
-    }
+    } catch {}
   }
 
   function readProgressFromPage() {
