@@ -524,10 +524,10 @@
     });
 
     function openTeacherDashboard() {
-      document.getElementById('cloudUrlInput').value = localStorage.getItem(STORAGE_KEY_CLOUD) || '';
-      renderTeacherDashboard();
-      const m = document.getElementById('teacherDashboardModal'); m.classList.remove('hidden'); m.classList.add('flex');
-    }
+  document.getElementById('cloudUrlInput').value = localStorage.getItem(STORAGE_KEY_CLOUD) || DEFAULT_CLOUD_URL;
+  renderTeacherDashboard();
+  const m = document.getElementById('teacherDashboardModal'); m.classList.remove('hidden'); m.classList.add('flex');
+}
     function closeTeacherDashboard() { const m = document.getElementById('teacherDashboardModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
     function getLessonPercent(rec) {
@@ -640,10 +640,26 @@
 
     function saveCloudUrl() { const url = document.getElementById('cloudUrlInput').value.trim(); localStorage.setItem(STORAGE_KEY_CLOUD, url); showToast(url ? 'Đã lưu URL đồng bộ!' : 'Đã xóa URL.'); }
     async function syncFromGoogleSheet() {
-      const url = localStorage.getItem(STORAGE_KEY_CLOUD); if (!url) { showToast('Hãy dán URL Google Apps Script trước!'); return; }
-      try { const res = await fetch(url); const data = await res.json(); if (data && typeof data === 'object') { const db = getDB(); Object.assign(db, data); saveDB(db); renderTeacherDashboard(); showToast('Đã đồng bộ từ Cloud!'); } }
-      catch { showToast('Không thể kết nối Google Sheets!'); }
+  const url = localStorage.getItem(STORAGE_KEY_CLOUD) || DEFAULT_CLOUD_URL;
+  if (!url) { showToast('Hãy dán URL Google Apps Script trước!'); return; }
+  showToast('Đang tải dữ liệu từ Google Sheets...');
+  try {
+    const res = await fetch(url, { redirect: 'follow' });
+    const data = await res.json();
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
+      const db = getDB();
+      Object.assign(db, data);
+      saveDB(db);
+      renderTeacherDashboard();
+      showToast(`Đã đồng bộ ${Object.keys(data).length} học sinh từ Cloud!`);
+    } else {
+      showToast('Dữ liệu từ Google Sheets không hợp lệ!');
     }
+  } catch (err) {
+    console.error(err);
+    showToast('Không thể kết nối Google Sheets!');
+  }
+}
 
     function clearAllLocalData() {
       const m = document.getElementById('confirmClearModal');
