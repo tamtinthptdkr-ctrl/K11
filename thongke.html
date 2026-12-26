@@ -272,26 +272,21 @@
       btn.disabled = true;
 
       let data = null;
-      let jsonpReason = "";
+      let errReason = "";
       try {
-        data = await parseJsonp(url);
-      } catch (jsonpErr) {
-        jsonpReason = jsonpErr && jsonpErr.message ? jsonpErr.message : String(jsonpErr);
-        console.error(jsonpErr);
-        statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi kết nối Cloud (${jsonpReason}):</span> Hãy bấm <strong>Mở /exec</strong>. Nếu thấy trang đăng nhập Google / 401 / 403 / 404 thì vào Apps Script &gt; Deploy &gt; Manage deployments &gt; New version (<strong>Me</strong> / <strong>Anyone</strong>). Nếu /exec đã trả JSON thì kiểm tra trình duyệt/extension chặn script.`;
-        showToast("Lỗi kết nối Google Sheets! Kiểm tra lại quyền truy cập Web App.");
-        btn.textContent = "↻ Đồng bộ Cloud";
-        btn.disabled = false;
-        return;
-      }
+        const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, {
+          redirect: "follow",
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        data = await res.json();
       } catch (fetchErr) {
-        fetchReason = fetchErr && fetchErr.message ? fetchErr.message : String(fetchErr);
         try {
           data = await parseJsonp(url);
         } catch (jsonpErr) {
-          const jsonpReason = jsonpErr && jsonpErr.message ? jsonpErr.message : String(jsonpErr);
+          errReason = jsonpErr?.message || fetchErr?.message || "Unknown error";
           console.error(fetchErr, jsonpErr);
-          statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi kết nối Cloud (${fetchReason} / ${jsonpReason}):</span> Hãy bấm <strong>Mở /exec</strong>. Nếu thấy trang đăng nhập Google hoặc lỗi 401/403/404 nghĩa là chưa Deploy đúng quyền <strong>Anyone</strong> hoặc link <code>/exec</code> đã cũ sau khi sửa code.`;
+          statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi kết nối Cloud (${errReason}):</span> Hãy bấm <strong>Mở /exec</strong> kiểm tra quyền truy cập Web App (<strong>Me</strong> / <strong>Anyone</strong>).`;
           showToast("Lỗi kết nối Google Sheets! Kiểm tra lại quyền truy cập Web App.");
           btn.textContent = "↻ Đồng bộ Cloud";
           btn.disabled = false;
