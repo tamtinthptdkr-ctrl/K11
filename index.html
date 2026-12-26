@@ -279,6 +279,8 @@
     const STORAGE_KEY_STUDENT = "tin11_current_student";
     const STORAGE_KEY_DB = "tin11_progress_db_v1";
     const STORAGE_KEY_CLOUD = "tin11_cloud_sheet_url";
+    const SESSION_KEY_TEACHER = "tin11_teacher_authenticated";
+    function isTeacherAuthenticated() { return sessionStorage.getItem(SESSION_KEY_TEACHER) === "1"; }
 
     let publishedLessons = [16, 17]; // Mặc định, sẽ được cập nhật tự động khi quét file trên GitHub
 
@@ -397,8 +399,22 @@
     }
 
     function updateStudentBadge() {
+      const btn = document.getElementById('studentBadgeBtn');
+      const txt = document.getElementById('studentBadgeText');
+      if (isTeacherAuthenticated()) {
+        txt.textContent = '🎓 Chế độ GV (Thoát)';
+        btn.onclick = logoutTeacherMode;
+        return;
+      }
+      btn.onclick = openLoginModal;
       const stu = getCurrentStudent();
-      document.getElementById('studentBadgeText').textContent = stu ? `👤 ${stu.name} (${stu.cls})` : '👤 Đăng nhập học sinh';
+      txt.textContent = stu ? `👤 ${stu.name} (${stu.cls})` : '👤 Đăng nhập học sinh';
+    }
+    function logoutTeacherMode() {
+      sessionStorage.removeItem(SESSION_KEY_TEACHER);
+      updateStudentBadge();
+      showToast('Đã thoát chế độ Giáo viên.');
+      if (!isTeacherAuthenticated() && !getCurrentStudent()) openLoginModal();
     }
     function openLoginModal() {
       const stu = getCurrentStudent(), closeBtn = document.getElementById('loginCloseBtn');
@@ -424,6 +440,7 @@
       showToast(`Chào mừng ${name} (${cls})!`);
     });
     function handleOpenLesson(url) {
+      if (isTeacherAuthenticated()) { window.location.href = url; return true; }
       if (!getCurrentStudent()) { openLoginModal(); showToast('Vui lòng đăng nhập trước khi vào học!'); return false; }
       window.location.href = url; return true;
     }
@@ -438,7 +455,12 @@
     document.getElementById('teacherAuthForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const hash = await sha256Hex(document.getElementById('teacherPassInput').value);
-      if (hash === GV_PASSWORD_HASH) { closeTeacherAuthModal(); openTeacherDashboard(); }
+      if (hash === GV_PASSWORD_HASH) {
+        sessionStorage.setItem(SESSION_KEY_TEACHER, "1");
+        updateStudentBadge();
+        closeTeacherAuthModal();
+        openTeacherDashboard();
+      }
       else document.getElementById('teacherAuthError').classList.remove('hidden');
     });
     function openTeacherDashboard() {
