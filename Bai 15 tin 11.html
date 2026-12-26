@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài 15. Bảo mật và an toàn hệ cơ sở dữ liệu – Tin học 11 (KNTT)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-mid: #1d4ed8;
+      --primary-light: #2563eb;
+      --primary-glow: rgba(37, 99, 235, 0.25);
+      --accent: #0f766e;
+      --gold: #f59e0b;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bg-main: #f0f4f8;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(15, 118, 110, 0.08) 0%, transparent 45%),
+        var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    /* HEADER */
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .header-container { max-width: 1240px; margin: 0 auto; }
+
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      padding: 0.22rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid #93c5fd;
+    }
+
+    .lesson-heading-inline {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .nav-bar-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+
+    .tab-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 0.48rem 0.92rem;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .tab-btn:hover:not(.locked) { background: #f1f5f9; transform: translateY(-1px); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 100%);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+    .tab-btn.locked { background: #f8fafc; color: #94a3b8; cursor: not-allowed; }
+    .tab-btn.completed:not(.active) { background: #eff6ff; border-color: #93c5fd; color: var(--primary); }
+
+    .btn-header {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.82rem;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+    }
+    .btn-header:hover { background: #f1f5f9; }
+    .btn-header.music-active { background: #eff6ff; border-color: #60a5fa; color: var(--primary); }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--primary);
+      margin-left: auto;
+      background: #eff6ff;
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+    }
+    .progress-track { width: 72px; height: 8px; background: #dbeafe; border-radius: 999px; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-light), #3b82f6);
+      width: 0%;
+      transition: width 0.45s ease;
+    }
+
+    /* MAIN */
+    main { max-width: 1240px; width: 100%; margin: 1.4rem auto; padding: 0 1.25rem 3.5rem; flex: 1; }
+    .tab-panel { display: none; animation: panelFadeIn 0.35s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes panelFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { margin-bottom: 1.25rem; }
+    .section-header h2 { font-size: 1.55rem; font-weight: 800; color: #0f172a; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.45rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+    .card-title { font-size: 1.12rem; font-weight: 800; color: #0f172a; margin-bottom: 0.95rem; display: flex; align-items: center; gap: 0.5rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.58rem 1.12rem; border-radius: 11px; font-weight: 700; font-size: 0.88rem;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.2s; font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-secondary { background: #fff; color: #334155; border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #f1f5f9; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+    .btn-next-stage { padding: 0.68rem 1.35rem; font-size: 0.94rem; margin-top: 0.75rem; }
+    .btn-next-stage:disabled { background: #94a3b8; box-shadow: none; color: #fff; cursor: not-allowed; opacity: 0.75; }
+
+    /* CODE & INTERACTIVE CARDS */
+    pre.code-box {
+      background: #0b1120;
+      color: #e2e8f0;
+      padding: 1.05rem;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      overflow-x: auto;
+      line-height: 1.65;
+      border: 1px solid #1e293b;
+      white-space: pre-wrap;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin: 0.85rem 0;
+    }
+    .role-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .role-card:hover { transform: translateY(-3px); border-color: var(--primary-light); box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14); }
+    .role-card.active { background: #eff6ff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+    .role-card .role-icon { font-size: 2rem; margin-bottom: 0.35rem; }
+    .role-card .role-name { font-weight: 800; font-size: 0.94rem; color: #0f172a; }
+
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary-light);
+      padding: 0.95rem 1.15rem;
+      border-radius: 0 12px 12px 0;
+      margin-top: 0.95rem;
+    }
+    .callout-title { font-weight: 800; color: var(--primary); margin-bottom: 0.3rem; font-size: 0.92rem; }
+
+    details.knowledge-toggle {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary-light);
+      border-radius: 0 12px 12px 0;
+      margin-top: 0.9rem;
+      overflow: hidden;
+    }
+    details.knowledge-toggle summary {
+      list-style: none;
+      padding: 0.72rem 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      background: #dbeafe;
+    }
+    details.knowledge-toggle summary::-webkit-details-marker { display: none; }
+    details.knowledge-toggle .toggle-badge {
+      font-size: 0.74rem; font-weight: 700; color: var(--primary);
+      background: #fff; border: 1px solid #93c5fd; padding: 0.16rem 0.6rem; border-radius: 999px;
+    }
+    details.knowledge-toggle[open] .toggle-badge::before { content: "Ẩn nội dung ▲"; }
+    details.knowledge-toggle:not([open]) .toggle-badge::before { content: "Nhấn để xem ▼"; }
+    details.knowledge-toggle .knowledge-body { padding: 0.88rem 1.15rem; font-size: 0.88rem; color: #1e293b; border-top: 1px dashed #93c5fd; }
+
+    /* QUIZ */
+    .quiz-options { display: flex; flex-direction: column; gap: 0.62rem; margin-top: 0.8rem; }
+    .quiz-option {
+      text-align: left; padding: 0.82rem 1.05rem; border: 1.5px solid #e2e8f0; border-radius: 13px;
+      background: #fff; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; font-size: 0.92rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .quiz-option:hover { border-color: var(--primary-light); background: #f8fafc; transform: translateX(3px); }
+    .quiz-option.correct { border-color: var(--success); background: var(--success-bg); color: #14532d; font-weight: 700; }
+    .quiz-option.wrong { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+    .code-badge {
+      background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;
+      font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.86rem;
+      padding: 0.22rem 0.6rem; border-radius: 8px; min-width: 36px; text-align: center; flex-shrink: 0;
+    }
+    .quiz-option.correct .code-badge { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* UNLOCK BOX */
+    .unlock-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1.5px solid #93c5fd;
+      border-radius: var(--radius);
+      padding: 1.25rem 1.45rem;
+    }
+    .unlock-box h3 { color: var(--primary); font-size: 1rem; font-weight: 800; margin-bottom: 0.55rem; }
+    .checklist { list-style: none; margin-bottom: 0.5rem; }
+    .checklist li { padding: 0.28rem 0; font-size: 0.89rem; color: #334155; }
+    .checklist li.done { color: var(--primary); font-weight: 700; }
+
+    /* RUBIK 3D */
+    .music-bar {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #93c5fd;
+      padding: 0.78rem 1.2rem;
+      border-radius: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;
+    }
+    .music-controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .vol-badge { background: #fff; border: 1px solid var(--border); padding: 0.38rem 0.7rem; border-radius: 9px; font-size: 0.8rem; font-weight: 800; color: var(--primary); cursor: pointer; }
+
+    .rubik-stats-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
+    .stat-chip {
+      background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px;
+      padding: 0.42rem 0.85rem; font-size: 0.84rem; font-weight: 800; color: #1e293b;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .stat-chip.xp { border-color: #93c5fd; background: #eff6ff; color: var(--primary); }
+    .stat-chip.streak { border-color: #fcd34d; background: #fef3c7; color: #92400e; }
+    .stat-chip.moves { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+
+    .rubik-main-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 1.25rem; align-items: start; }
+    .stage-pill { display: inline-block; font-size: 0.78rem; color: var(--primary); background: #eff6ff; border: 1px solid #93c5fd; padding: 0.2rem 0.65rem; border-radius: 999px; font-weight: 700; margin-bottom: 0.55rem; }
+    .rubik-question-heading { font-size: 1.24rem; font-weight: 800; color: #0f172a; line-height: 1.42; margin-bottom: 1rem; }
+    .rubik-status-line { margin-top: 0.95rem; font-size: 0.92rem; font-weight: 700; color: #1e293b; padding: 0.65rem 0.9rem; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
+
+    .rubik-stage-box {
+      position: relative; width: 100%; height: 305px; display: flex; align-items: center; justify-content: center;
+      perspective: 980px;
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f5f9 72%, #cbd5e1 100%);
+      border-radius: 16px; border: 1px solid #cbd5e1; margin: 0.65rem 0 0.55rem;
+      cursor: grab; touch-action: none; user-select: none; overflow: hidden;
+    }
+    .rubik-stage-box:active { cursor: grabbing; }
+    .rubik-stage-box.auto-solving { box-shadow: 0 0 0 3px #f59e0b, inset 0 0 28px rgba(245, 158, 11, 0.22); }
+    .rubik-floor-shadow {
+      position: absolute; width: 175px; height: 44px; bottom: 14px;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0) 72%);
+      border-radius: 50%; pointer-events: none; transform: scaleY(0.62);
+    }
+    .rubik-drag-tip {
+      position: absolute; top: 10px; right: 12px; font-size: 0.7rem; font-weight: 700; color: #334155;
+      background: rgba(255, 255, 255, 0.92); padding: 0.22rem 0.6rem; border-radius: 999px; border: 1px solid #cbd5e1;
+      pointer-events: none; white-space: nowrap; z-index: 12;
+    }
+    .rubik-hint-face-btn {
+      position: absolute; top: 10px; left: 12px; font-size: 0.72rem; font-weight: 800; color: #1e3a8a;
+      background: #dbeafe; border: 1.5px solid #60a5fa; padding: 0.24rem 0.68rem; border-radius: 999px;
+      cursor: pointer; z-index: 12; display: none; font-family: inherit;
+    }
+    .rubik-hint-face-btn.show { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+    .rubik-solve-banner {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      font-size: 0.78rem; font-weight: 800; color: #78350f;
+      background: #fef3c7; border: 1px solid #f59e0b; padding: 0.25rem 0.85rem;
+      border-radius: 999px; display: none; white-space: nowrap; z-index: 10;
+    }
+    .rubik-solve-banner.show { display: inline-flex; align-items: center; gap: 0.35rem; animation: pulseBadge 1.1s infinite alternate; }
+    @keyframes pulseBadge { from { transform: translateX(-50%) scale(0.97); } to { transform: translateX(-50%) scale(1.03); } }
+
+    .rubik-cube-3d { position: relative; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+    .rubik-cube-3d.smooth-snap { transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1); }
+    .rubik-cube-3d.cinematic-pan { transition: transform 0.9s ease-in-out; }
+    .rubik-cube-3d.slow-showcase { transition: transform 2.4s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .cubie-3d { position: absolute; width: 52px; height: 52px; left: -26px; top: -26px; transform-style: preserve-3d; }
+    .cubie-face {
+      position: absolute; width: 52px; height: 52px; background: #0f172a; border: 1px solid #020617;
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    }
+    .cubie-face.front  { transform: translateZ(26px); }
+    .cubie-face.back   { transform: rotateY(180deg) translateZ(26px); }
+    .cubie-face.right  { transform: rotateY(90deg) translateZ(26px); }
+    .cubie-face.left   { transform: rotateY(-90deg) translateZ(26px); }
+    .cubie-face.top    { transform: rotateX(90deg) translateZ(26px); }
+    .cubie-face.bottom { transform: rotateX(-90deg) translateZ(26px); }
+
+    .sticker-tile {
+      width: 44px; height: 44px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 800; color: #0f172a; cursor: pointer;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.72), inset 0 -2px 4px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.45);
+      transition: transform 0.14s, filter 0.14s, box-shadow 0.18s;
+    }
+    .sticker-tile:hover { filter: brightness(1.08); transform: scale(1.05); }
+    .sticker-tile.solved-tile { opacity: 0.45; box-shadow: inset 0 0 0 2.5px #1e3a8a; }
+    .sticker-tile.restored-glow { opacity: 1 !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.9), 0 0 12px rgba(255,255,255,0.75); }
+    .sticker-tile.target-pulse { animation: targetGlow 0.9s infinite alternate; box-shadow: 0 0 0 3px #f59e0b, 0 0 14px rgba(245, 158, 11, 0.85); transform: scale(1.06); }
+    @keyframes targetGlow { from { filter: brightness(1); } to { filter: brightness(1.18); } }
+
+    .st-blue   { background: linear-gradient(145deg, #bae6fd 0%, #38bdf8 100%); color: #0c4a6e; }
+    .st-pink   { background: linear-gradient(145deg, #fbcfe8 0%, #f472b6 100%); color: #831843; }
+    .st-yellow { background: linear-gradient(145deg, #fef08a 0%, #facc15 100%); color: #713f12; }
+    .st-white  { background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%); color: #0f172a; }
+    .st-green  { background: linear-gradient(145deg, #bbf7d0 0%, #4ade80 100%); color: #14532d; }
+    .st-orange { background: linear-gradient(145deg, #fed7aa 0%, #fb923c 100%); color: #7c2d12; }
+
+    .face-btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.42rem; margin: 0.7rem 0 0.9rem; }
+    .face-btn { background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0.38rem 0.72rem; font-size: 0.8rem; font-weight: 700; color: #334155; cursor: pointer; font-family: inherit; }
+    .face-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .slice-ctrl-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin-bottom: 0.75rem; align-items: center; }
+    .slice-btn {
+      background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px;
+      padding: 0.3rem 0.62rem; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    }
+    .slice-btn:hover { background: var(--primary-light); border-color: var(--primary-light); color: #fff; transform: translateY(-1px); }
+    .slice-btn.shuffle-btn { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #d97706; color: #fff; }
+    .slice-btn.solve-btn { background: linear-gradient(135deg, #10b981, #059669); border-color: #059669; color: #fff; }
+    .rubik-layer-pivot { position: absolute; width: 0; height: 0; transform-style: preserve-3d; transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    details.flat-grid-details { width: 100%; margin-top: 0.35rem; }
+    details.flat-grid-details summary { font-size: 0.86rem; font-weight: 700; color: #1e293b; cursor: pointer; padding: 0.35rem 0; user-select: none; }
+    .flat-code-matrix { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-top: 0.5rem; }
+    .flat-cell { border: none; border-radius: 6px; padding: 0.36rem 0.1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 800; color: #1e293b; cursor: pointer; text-align: center; }
+    .flat-cell.solved-cell { outline: 2px solid var(--primary); opacity: 0.5; }
+    .fc-blue { background: #bae6fd; } .fc-pink { background: #fbcfe8; } .fc-yellow { background: #fef08a; }
+    .fc-white { background: #f8fafc; border: 1px solid #e2e8f0; } .fc-green { background: #bbf7d0; } .fc-orange { background: #fed7aa; }
+
+    .collected-box { background: #f1f5f9; border-radius: 12px; padding: 0.8rem; min-height: 52px; margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; border: 1px solid #e2e8f0; }
+    .collected-word-pill { background: #fff; border: 1.5px solid #93c5fd; color: var(--primary); font-weight: 800; font-size: 0.84rem; padding: 0.28rem 0.68rem; border-radius: 8px; }
+
+    .sentence-builder { background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 14px; padding: 1rem; min-height: 64px; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.7rem 0; }
+    .word-chip { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 100%); color: #fff; padding: 0.38rem 0.78rem; border-radius: 9px; font-weight: 700; font-size: 0.86rem; cursor: pointer; border: none; font-family: inherit; transition: transform 0.14s, box-shadow 0.14s; }
+    .word-chip.selected-swap { outline: 3px solid #f59e0b; transform: scale(1.06); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4); }
+    .word-chip.bank { background: #e2e8f0; color: #1e293b; }
+    .word-chip.bank:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    /* TAB 4: PRACTICE LAB */
+    .exercise-tabs { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.15rem; }
+    .ex-tab-btn {
+      background: #fff; border: 1.5px solid var(--border); color: #334155;
+      padding: 0.5rem 0.95rem; border-radius: 11px; font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; font-family: inherit; transition: all 0.18s; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .ex-tab-btn:hover { background: #f1f5f9; }
+    .ex-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .ex-tab-btn.passed:not(.active) { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+
+    .code-editor-wrap { display: flex; flex-direction: column; gap: 0.5rem; }
+    .code-editor {
+      width: 100%; min-height: 170px; background: #0b1120; color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; line-height: 1.65;
+      padding: 1rem; border-radius: 12px; border: 1.5px solid #334155; resize: vertical; outline: none;
+    }
+    .code-editor:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+
+    .terminal-output {
+      background: #020617; color: #4ade80; font-family: 'JetBrains Mono', monospace;
+      padding: 1rem; border-radius: 12px; min-height: 130px; border: 1px solid #334155;
+      white-space: pre-wrap; font-size: 0.86rem; line-height: 1.6;
+    }
+    .terminal-output.error { color: #fca5a5; border-color: #dc2626; }
+
+    .feedback-box { margin-top: 0.85rem; padding: 0.9rem 1.1rem; border-radius: 12px; font-size: 0.89rem; display: none; }
+    .feedback-box.show { display: block; animation: panelFadeIn 0.25s ease; }
+    .feedback-box.success { background: var(--success-bg); border: 1.5px solid var(--success); color: #14532d; }
+    .feedback-box.error { background: var(--danger-bg); border: 1.5px solid var(--danger); color: #7f1d1d; }
+    .feedback-box.warn { background: var(--warn-bg); border: 1.5px solid var(--gold); color: #78350f; }
+
+    /* EPIC MODAL */
+    .epic-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; z-index: 1500; padding: 1.25rem;
+      opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .epic-modal-backdrop.open { opacity: 1; visibility: visible; }
+    .epic-modal-card {
+      position: relative; max-width: 720px; width: 100%;
+      background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 65%, #020617 100%);
+      border: 2px solid #f59e0b; border-radius: 24px; padding: 2.5rem 2rem; text-align: center; color: #fff;
+      box-shadow: 0 0 0 4px rgba(245,158,11,0.18), 0 25px 60px rgba(0,0,0,0.55);
+      transform: scale(0.84) translateY(20px); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden;
+    }
+    .epic-modal-backdrop.open .epic-modal-card { transform: scale(1) translateY(0); }
+    .epic-trophy { font-size: 3.6rem; margin-bottom: 0.65rem; display: inline-block; }
+    .epic-badge { display: inline-block; background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b); color: #0f172a; font-weight: 800; font-size: 0.78rem; padding: 0.3rem 1rem; border-radius: 999px; margin-bottom: 0.9rem; }
+    .epic-message-box { margin: 1.25rem 0 1.65rem; padding: 1.35rem 1.5rem; border-radius: 16px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(253,230,138,0.45); }
+    .epic-message-text {
+      font-size: clamp(1.35rem, 3.2vw, 1.95rem); font-weight: 800; line-height: 1.35;
+      background: linear-gradient(90deg, #fef08a 0%, #ffffff 35%, #93c5fd 70%, #fef08a 100%);
+      background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shimmerText 4s linear infinite;
+    }
+    @keyframes shimmerText { to { background-position: 200% center; } }
+
+    .celebration-card {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #0f766e 100%);
+      color: #fff; border-radius: 20px; padding: 2rem 1.5rem; text-align: center;
+      border: 1.5px solid #93c5fd; margin-top: 1.25rem; display: none;
+    }
+    .celebration-card.show { display: block; animation: panelFadeIn 0.45s ease; }
+
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; background: #0f172a; color: #fff;
+      padding: 0.8rem 1.25rem; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+      border-left: 4px solid #3b82f6; z-index: 2100; opacity: 0; visibility: hidden;
+      transform: translateY(16px); transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; visibility: visible; transform: translateY(0); }
+
+    @media (max-width: 880px) { .grid-2, .rubik-main-grid { grid-template-columns: 1fr; } .progress-pill { margin-left: 0; } }
+    @media (max-width: 640px) {
+      .section-header h2 { font-size: 1.28rem; }
+      .rubik-stage-box { height: 255px; }
+      .rubik-cube-3d { scale: 0.82; }
+      .flat-code-matrix { grid-template-columns: repeat(6, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<header>
+  <div class="header-container">
+    <div class="header-meta-row">
+      <span class="meta-badge">✨ TIN HỌC 11 • KẾT NỐI TRI THỨC • CHỦ ĐỀ 4</span>
+      <span class="lesson-heading-inline">Bài 15. Bảo mật và an toàn hệ cơ sở dữ liệu</span>
+    </div>
+
+    <div class="nav-bar-wrapper">
+      <nav class="nav-tabs" role="tablist">
+        <a class="btn-header" href="index.html">🏠 Trang chủ</a>
+        <button class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">01 Khởi động</button>
+        <button class="tab-btn locked" id="tab-btn-2" onclick="switchTab(2)">🔒 02 Khám phá</button>
+        <button class="tab-btn locked" id="tab-btn-3" onclick="switchTab(3)">🔒 03 Luyện tập</button>
+        <button class="tab-btn locked" id="tab-btn-4" onclick="switchTab(4)">🔒 04 Vận dụng</button>
+        <button class="btn-header" id="header-music-btn" onclick="toggleMusic()">🎵 Bật nhạc</button>
+        <button class="btn-header" onclick="toggleFullscreen()">⛶ Toàn màn hình</button>
+        <button class="btn-header" onclick="location.reload()">↺ Làm lại</button>
+      </nav>
+
+      <div class="progress-pill">
+        <span>Hoàn thành <span id="progress-count">0/4</span></span>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: KHỞI ĐỘNG ==================== -->
+  <section id="panel-1" class="tab-panel active">
+    <div class="section-header">
+      <h2>01. Khởi động – Vì sao phải bảo mật và đảm bảo an toàn cho hệ CSDL?</h2>
+      <p style="color: var(--text-muted); font-size: 0.94rem;">So sánh hệ CSDL khi <strong>chưa áp dụng biện pháp bảo mật &amp; an toàn</strong> với khi <strong>đã thiết lập phân quyền, sao lưu và kiểm soát truy cập</strong>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>🛡️ Mô phỏng rủi ro &amp; phòng vệ hệ CSDL</span>
+          <button class="btn btn-primary" id="btn-toggle-warmup" style="margin-left: auto;" onclick="toggleWarmupMode()">Bật cơ chế bảo vệ</button>
+        </div>
+        <pre class="code-box" id="warmup-code"># Trạng thái 1: CSDL CHƯA có cơ chế bảo mật &amp; sao lưu
+- Tài khoản mặc định dùng chung mật khẩu yếu -> dễ bị xâm nhập.
+- Người dùng không liên quan vẫn đọc được bảng điểm / lương.
+- Không có bản sao lưu định kì -> mã độc mã hoá là mất dữ liệu.
+- Không bật nhật kí (log) -> khó truy vết khi xảy ra sự cố.</pre>
+        <div class="callout">
+          <div class="callout-title">💬 Thảo luận SGK</div>
+          <p style="font-size: 0.88rem;">Theo em, nếu CSDL của bệnh viện hoặc trường học bị lộ thông tin hay xoá nhầm dữ liệu thì hậu quả sẽ ra sao?</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚡ Kiểm tra nhanh – Mục tiêu bảo mật CSDL</div>
+        <div class="quiz-options" id="warmup-quiz">
+          <button class="quiz-option" onclick="answerWarmup(this, false)"><span>A. Chỉ cần khoá cửa phòng máy chủ là đủ bảo mật mọi dữ liệu.</span></button>
+          <button class="quiz-option" onclick="answerWarmup(this, true)"><span>B. Ngăn chặn truy cập trái phép, bảo vệ tính toàn vẹn và đảm bảo khả năng phục hồi dữ liệu.</span></button>
+          <button class="quiz-option" onclick="answerWarmup(this, false)"><span>C. Cho phép mọi người đều có quyền sửa và xoá để cập nhật nhanh.</span></button>
+        </div>
+        <details class="knowledge-toggle">
+          <summary><span>📌 Giáo viên chốt sau thảo luận</span><span class="toggle-badge"></span></summary>
+          <div class="knowledge-body">
+            <strong>Bảo mật và an toàn hệ CSDL</strong> là tập hợp các biện pháp kĩ thuật và quản lí nhằm chống truy cập trái phép, rò rỉ, sửa đổi sai lệch và mất mát dữ liệu do sự cố phần cứng, phần mềm hay con người.
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="unlock-box">
+      <h3>Điều kiện mở khóa Tab 2</h3>
+      <ul class="checklist">
+        <li id="chk-w-toggle">○ Chuyển đổi xem trạng thái hệ CSDL khi bật cơ chế bảo mật &amp; sao lưu.</li>
+        <li id="chk-w-quiz">○ Trả lời đúng câu hỏi kiểm tra nhanh.</li>
+      </ul>
+      <button class="btn btn-primary btn-next-stage" id="btn-to-tab2" disabled onclick="switchTab(2)">🔒 Khám phá kiến thức →</button>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: KHÁM PHÁ ==================== -->
+  <section id="panel-2" class="tab-panel">
+    <div class="section-header">
+      <h2>02. Khám phá – Kiến tạo kiến thức (Theo SGK Tin học 11 – KNTT, Bài 15)</h2>
+      <p style="color: var(--text-muted); font-size: 0.94rem;">Khám phá các nguy cơ mất an toàn, cơ chế phân quyền truy cập, sao lưu/phục hồi và các biện pháp bảo vệ CSDL.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Hoạt động 1. Các nguy cơ đe doạ an toàn và bảo mật CSDL</div>
+      <p style="font-size: 0.9rem; color: var(--text-muted);">Nhấn vào từng thẻ để tìm hiểu các nguồn gây mất an toàn dữ liệu theo SGK:</p>
+      <div class="role-grid" id="security-threats-grid"></div>
+      <div id="threat-detail-box" class="callout" style="margin-top: 0.75rem;">
+        <div class="callout-title" id="threat-detail-title">Hãy chọn một nhóm nguy cơ!</div>
+        <p id="threat-detail-desc" style="font-size: 0.9rem;">Nhấn vào 1 trong 4 thẻ phía trên để xem phân tích nguy cơ đối với hệ CSDL.</p>
+      </div>
+      <details class="knowledge-toggle">
+        <summary><span>📌 Chốt kiến thức Hoạt động 1</span><span class="toggle-badge"></span></summary>
+        <div class="knowledge-body">
+          Hệ CSDL có thể bị đe doạ bởi <strong>xâm nhập &amp; tấn công mạng</strong>, <strong>thao tác nhầm/lạm dụng quyền</strong>, <strong>sự cố phần cứng – phần mềm</strong> và <strong>mã độc/thiên tai</strong>.
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Hoạt động 2. Cơ chế kiểm soát truy cập &amp; phân quyền trong hệ QTCSDL</div>
+      <div class="grid-2">
+        <div>
+          <p style="font-size: 0.89rem; color: var(--text-muted); margin-bottom: 0.7rem;">Bấm chọn từng lớp bảo vệ để xem vai trò:</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <button class="btn btn-primary" onclick="showMeasure('auth')">🔑 Xác thực người dùng</button>
+            <button class="btn btn-secondary" onclick="showMeasure('rbac')">👥 Phân quyền (DCL)</button>
+            <button class="btn btn-secondary" onclick="showMeasure('encrypt')">🧬 Mã hoá dữ liệu</button>
+          </div>
+        </div>
+        <div id="measure-detail-box" style="font-size: 0.9rem; padding: 0.95rem; background: #0b1120; color: #e2e8f0; border-radius: 12px; min-height: 92px; border: 1px solid #1e293b;">
+          Nhấn một nút bên trái để xem cách hệ QTCSDL kiểm soát truy cập và bảo vệ nội dung dữ liệu...
+        </div>
+      </div>
+      <details class="knowledge-toggle">
+        <summary><span>📌 Chốt kiến thức Hoạt động 2</span><span class="toggle-badge"></span></summary>
+        <div class="knowledge-body">
+          • <strong>Xác thực:</strong> Kiểm tra danh tính (tên đăng nhập, mật khẩu, MFA).<br>
+          • <strong>Phân quyền:</strong> Quy định rõ ai được <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> trên bảng nào (qua <code>GRANT</code> / <code>REVOKE</code>).
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Hoạt động 3. Sao lưu dự phòng, phục hồi &amp; ghi nhật kí hệ thống</div>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.7rem;">Chọn từng biện pháp để xem cách duy trì tính liên tục của dữ liệu:</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem;">
+        <button class="btn btn-secondary" onclick="showBackup('full')">💾 Sao lưu toàn bộ</button>
+        <button class="btn btn-secondary" onclick="showBackup('inc')">📦 Sao lưu tăng dần</button>
+        <button class="btn btn-secondary" onclick="showBackup('restore')">♻️ Phục hồi dữ liệu</button>
+        <button class="btn btn-secondary" onclick="showBackup('audit')">📋 Nhật kí (Log)</button>
+      </div>
+      <div id="backup-result" style="font-size: 0.9rem; padding: 0.9rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; color: #0f172a;">
+        Nhấn vào một nút bên trên để xem nguyên tắc vận hành...
+      </div>
+    </div>
+
+    <div class="unlock-box">
+      <h3>Điều kiện mở khóa Tab 3</h3>
+      <ul class="checklist">
+        <li id="chk-e-task">○ Hoạt động 1: Nhấn khám phá ít nhất 1 nguy cơ mất an toàn CSDL.</li>
+        <li id="chk-e-skill">○ Hoạt động 2 &amp; 3: Tìm hiểu ít nhất 1 cơ chế bảo mật hoặc sao lưu/phục hồi.</li>
+      </ul>
+      <button class="btn btn-primary btn-next-stage" id="btn-to-tab3" disabled onclick="switchTab(3)">🔒 Luyện tập Rubik 3D →</button>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: LUYỆN TẬP RUBIK 3D ==================== -->
+  <section id="panel-3" class="tab-panel">
+    <div class="section-header">
+      <h2>03. Luyện tập – Rubik giải mã 3D (Bài 15)</h2>
+    </div>
+
+    <div class="music-bar">
+      <div>
+        <div style="font-weight: 800; font-size: 0.92rem; color: var(--primary);" id="music-title">♫ Giai điệu Dữ liệu – Nhạc nền không lời</div>
+        <div style="font-size: 0.78rem; color: var(--text-muted);" id="music-status">Nhấn Bật nhạc để nghe giai điệu thư giãn và hiệu ứng âm thanh sinh động.</div>
+      </div>
+      <div class="music-controls">
+        <button class="vol-badge" onclick="cycleVolume()" id="vol-btn">🔊 30%</button>
+        <label class="btn btn-secondary" style="padding: 0.36rem 0.72rem; font-size: 0.8rem; cursor: pointer;">
+          Đổi tệp nhạc
+          <input type="file" accept="audio/*" style="display: none;" onchange="loadCustomAudio(event)">
+        </label>
+        <button class="btn btn-primary" style="padding: 0.38rem 0.82rem; font-size: 0.8rem;" id="btn-music" onclick="toggleMusic()">Bật nhạc</button>
+      </div>
+    </div>
+    <audio id="custom-audio-player" loop></audio>
+
+    <div class="rubik-stats-bar">
+      <div class="stat-chip xp">⭐ Điểm XP: <span id="rubik-xp">0</span></div>
+      <div class="stat-chip streak">🔥 Chuỗi đúng: <span id="rubik-streak">0</span></div>
+      <div class="stat-chip moves">🔄 Số bước xoay tầng: <span id="rubik-moves">0</span></div>
+    </div>
+
+    <div class="rubik-main-grid">
+      <div class="card">
+        <div class="stage-pill" id="rubik-progress-label">Chặng 3 – Bảo mật &amp; an toàn CSDL • Câu 1/12</div>
+        <h3 class="rubik-question-heading" id="rubik-q-title">Câu hỏi...</h3>
+        <div class="quiz-options" id="rubik-q-options"></div>
+        <div class="rubik-status-line" id="rubik-instruction">Hãy chọn đáp án trước.</div>
+        <div style="display: flex; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap;">
+          <button class="btn btn-secondary" onclick="resetRubikGame()">↺ Chơi lại</button>
+          <button class="btn btn-primary" id="btn-next-question" style="display: none;" onclick="goToNextUnsolvedQuestion()">Câu tiếp theo →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
+          <div style="font-weight: 800; font-size: 1.06rem;">Khối Rubik giải mã 3D</div>
+          <div style="font-size: 0.9rem;">Mã cần tìm: <strong id="target-code-display" style="font-size: 1.1rem; color: var(--primary);">—</strong></div>
+        </div>
+
+        <div class="rubik-stage-box" id="rubik-stage">
+          <button class="rubik-hint-face-btn" id="btn-hint-face" onclick="focusTargetFace()">🧭 Xoay tới mặt chứa mã</button>
+          <div class="rubik-drag-tip">🖱️ Kéo để xoay 360°</div>
+          <div class="rubik-floor-shadow"></div>
+          <div class="rubik-cube-3d" id="rubik-cube-3d"></div>
+          <div class="rubik-solve-banner" id="rubik-solve-banner">✨ Đang xoay Rubik về đúng các mặt...</div>
+        </div>
+
+        <div class="face-btn-row" id="face-buttons">
+          <button class="face-btn active" data-face="blue" onclick="rotateToFace('blue', this)">Xanh dương</button>
+          <button class="face-btn" data-face="pink" onclick="rotateToFace('pink', this)">Hồng</button>
+          <button class="face-btn" data-face="yellow" onclick="rotateToFace('yellow', this)">Vàng</button>
+          <button class="face-btn" data-face="white" onclick="rotateToFace('white', this)">Trắng</button>
+          <button class="face-btn" data-face="green" onclick="rotateToFace('green', this)">Xanh lá</button>
+          <button class="face-btn" data-face="orange" onclick="rotateToFace('orange', this)">Cam</button>
+        </div>
+
+        <div class="slice-ctrl-bar">
+          <span style="font-size:0.75rem;font-weight:700;color:#475569;">Xoay tầng:</span>
+          <button class="slice-btn" onclick="rotateRubikSlice('y', -1, 90)">U</button>
+          <button class="slice-btn" onclick="rotateRubikSlice('y', 1, -90)">D</button>
+          <button class="slice-btn" onclick="rotateRubikSlice('x', -1, -90)">L</button>
+          <button class="slice-btn" onclick="rotateRubikSlice('x', 1, 90)">R</button>
+          <button class="slice-btn" onclick="rotateRubikSlice('z', 1, 90)">F</button>
+          <button class="slice-btn" onclick="rotateRubikSlice('z', -1, -90)">B</button>
+          <button class="slice-btn shuffle-btn" onclick="shuffleRubikCube()">🔀 Xáo trộn</button>
+          <button class="slice-btn solve-btn" onclick="animateRubikAutoSolve()">✨ Giải chậm</button>
+        </div>
+
+        <details class="flat-grid-details">
+          <summary>Xem bảng mã phẳng (hỗ trợ tiếp cận)</summary>
+          <div class="flat-code-matrix" id="flat-code-matrix"></div>
+        </details>
+
+        <div style="margin-top: 0.9rem; font-size: 0.88rem; font-weight: 700;">Đã thu thập <span id="collected-count" style="color: var(--primary);">0</span>/12 từ khóa</div>
+        <div class="collected-box" id="collected-words-box"><span style="color: #94a3b8; font-size: 0.82rem;">Các từ khóa giải mã được sẽ hiển thị tại đây...</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧩 Sắp xếp thông điệp bí mật</div>
+      <p style="font-size: 0.88rem; color: var(--text-muted);">Chọn 12 từ theo thứ tự em suy luận rồi nhấn <strong>Kiểm tra thông điệp</strong>. Mẹo: <strong>bấm 2 từ bất kỳ trong khung câu để đổi chỗ cho nhau!</strong></p>
+      <div class="sentence-builder" id="user-sentence"><span style="color: #94a3b8; font-size: 0.84rem;">Thông điệp của em...</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.9rem;" id="word-bank"></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.55rem;">
+        <button class="btn btn-secondary" onclick="undoLastWord()">← Lùi một từ</button>
+        <button class="btn btn-secondary" onclick="clearSentence()">↺ Xếp lại</button>
+        <button class="btn btn-gold" onclick="checkSecretMessage()">✨ Kiểm tra thông điệp</button>
+      </div>
+    </div>
+
+    <div class="unlock-box">
+      <h3>Điều kiện mở khóa Tab 4</h3>
+      <ul class="checklist">
+        <li id="chk-r-12">○ Giải đúng 12 câu hỏi và thu đủ 12 từ (<span id="rubik-chk-num">0</span>/12).</li>
+        <li id="chk-r-msg">○ Sắp xếp chính xác thông điệp Bài 15 và nhấn Kiểm tra.</li>
+      </ul>
+      <p style="font-size: 0.84rem; font-weight: 700; color: var(--primary); margin-bottom: 0.35rem;" id="rubik-unlock-hint">Hãy hoàn thành tất cả nhiệm vụ trên để tiếp tục.</p>
+      <button class="btn btn-primary btn-next-stage" id="btn-to-tab4" disabled onclick="switchTab(4)">🔒 Vận dụng →</button>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: VẬN DỤNG (SQL DCL & BẢO MẬT) ==================== -->
+  <section id="panel-4" class="tab-panel">
+    <div class="section-header">
+      <h2>04. Vận dụng – Thực hành phân quyền &amp; bảo vệ CSDL (SQL DCL)</h2>
+      <p style="color: var(--text-muted); font-size: 0.94rem;">Hoàn thành ít nhất <strong>2/4 nhiệm vụ</strong> thực hành bảo mật CSDL bằng các câu lệnh <code>GRANT</code>, <code>REVOKE</code> và truy vấn kiểm soát dữ liệu.</p>
+    </div>
+
+    <div class="card">
+      <div class="exercise-tabs" id="ex-tabs"></div>
+
+      <div id="ex-desc-box" class="callout" style="margin-top: 0; margin-bottom: 1rem;">
+        <div class="callout-title" id="ex-title">Nhiệm vụ 1</div>
+        <p id="ex-prompt" style="font-size: 0.91rem;"></p>
+        <p id="ex-sample" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.35rem; font-family: 'JetBrains Mono', monospace;"></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="code-editor-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size: 0.84rem; font-weight: 800; color: #334155;">📝 Trình soạn thảo lệnh SQL</span>
+            <div style="display:flex; gap:0.4rem;">
+              <button class="btn btn-secondary" style="padding:0.32rem 0.7rem; font-size:0.78rem;" onclick="resetCurrentExercise()">↺ Mẫu ban đầu</button>
+              <button class="btn btn-secondary" style="padding:0.32rem 0.7rem; font-size:0.78rem;" onclick="toggleHint()">💡 Gợi ý</button>
+            </div>
+          </div>
+          <textarea class="code-editor" id="lab-code" spellcheck="false"></textarea>
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+            <button class="btn btn-primary" onclick="runAndCheckLab()">▶ Kiểm tra câu lệnh</button>
+            <button class="btn btn-secondary" onclick="loadSolution()">👁 Xem đáp án tham khảo</button>
+          </div>
+        </div>
+
+        <div class="code-editor-wrap">
+          <span style="font-size: 0.84rem; font-weight: 800; color: #334155;">🖥️ Phản hồi của hệ QTCSDL</span>
+          <div class="terminal-output" id="lab-output">Nhấn "Kiểm tra câu lệnh" để xem kết quả phân tích...</div>
+          <div class="feedback-box" id="lab-feedback"></div>
+          <details class="knowledge-toggle" id="lab-hint-details" style="margin-top: 0.5rem;">
+            <summary><span>💡 Gợi ý cú pháp SQL</span><span class="toggle-badge"></span></summary>
+            <div class="knowledge-body" id="lab-hint-body"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="celebration-card" id="celebration-banner">
+      <div style="font-size: 0.8rem; font-weight: 800; background: rgba(0,0,0,0.22); display: inline-block; padding: 0.28rem 0.9rem; border-radius: 999px; margin-bottom: 0.65rem;">
+        🏆 HOÀN THÀNH XUẤT SẮC • 4/4 CHẶNG
+      </div>
+      <h2 style="font-size: 1.7rem; font-weight: 800; margin-bottom: 0.45rem;">CHÚC MỪNG EM ĐÃ LÀM CHỦ BÀI 15: BẢO MẬT &amp; AN TOÀN HỆ CSDL!</h2>
+      <p style="max-width: 680px; margin: 0 auto 1.2rem; font-size: 0.95rem; opacity: 0.95;">
+        Em đã nắm vững các nguy cơ mất an toàn, cơ chế phân quyền GRANT/REVOKE, mã hoá và sao lưu phục hồi dữ liệu.
+      </p>
+      <div style="display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="switchTab(3)">Quay lại Rubik</button>
+        <a class="btn btn-gold" style="text-decoration:none;" href="index.html">🏠 Về Trang chủ Tin 11</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- EPIC MODAL -->
+<div class="epic-modal-backdrop" id="epic-modal" role="dialog" aria-modal="true">
+  <div class="epic-modal-card">
+    <div class="epic-trophy">🏆</div>
+    <div><span class="epic-badge">GIẢI MÃ THÀNH CÔNG 12/12 THỬ THÁCH</span></div>
+    <h2 style="font-size: 1.65rem; font-weight: 800; color: #fef3c7; margin-bottom: 0.35rem;">
+      XUẤT SẮC! THÔNG ĐIỆP BÍ MẬT ĐÃ ĐƯỢC MỞ KHÓA
+    </h2>
+    <p style="color: #cbd5e1; font-size: 0.94rem;">Đóng cửa sổ này để quan sát khối Rubik 3D <strong>xoay chậm rãi về đúng các mặt</strong>!</p>
+    <div class="epic-message-box">
+      <div class="epic-message-text">“Phân quyền chặt chẽ và sao lưu định kì bảo vệ dữ liệu”</div>
+    </div>
+    <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+      <button class="btn btn-secondary" onclick="closeEpicModal(); animateRubikAutoSolve(false);">🎬 Xem Rubik tự xoay giải</button>
+      <button class="btn btn-gold" onclick="closeEpicModal(); switchTab(4);">Tiếp tục sang Vận dụng →</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const state = {
+    unlockedTab: 1,
+    completedTabs: new Set(),
+    warmup: { toggled: false, quizPassed: false, protectedMode: false },
+    explore: { taskTried: false, skillTried: false },
+    rubik: {
+      currentQIndex: 0, awaitingCodeClick: false, targetCode: null,
+      activeFace: 'blue', rotX: -28, rotY: -36, collectedIndices: [], selectedWords: [], messageSolved: false,
+      xp: 0, streak: 0, moves: 0, swapIndex: null
+    },
+    lab: { currentIdx: 0, passed: new Set() }
+  };
+
+  const securityThreats = [
+    { icon: "🕵️", name: "Xâm nhập & Tấn công", desc: "Kẻ xấu lợi dụng lỗ hổng phần mềm, mật khẩu yếu hoặc SQL Injection để đánh cắp, sửa đổi hay xoá dữ liệu trái phép." },
+    { icon: "⚠️", name: "Sai sót & Lạm dụng quyền", desc: "Người dùng được cấp quyền quá rộng có thể vô tình xoá nhầm bảng quan trọng hoặc lạm dụng quyền truy cập nội bộ." },
+    { icon: "🦠", name: "Mã độc & Tống tiền", desc: "Ransomware mã hoá toàn bộ tệp CSDL trên máy chủ, làm tê liệt hoạt động của tổ chức nếu thiếu bản sao lưu ngoại tuyến." },
+    { icon: "⚡", name: "Sự cố vật lí & Môi trường", desc: "Mất điện đột ngột, hỏng ổ cứng, chập cháy hoặc thiên tai làm gián đoạn dịch vụ và mất mát dữ liệu chưa sao lưu." }
+  ];
+
+  const cubeFaces = {
+    blue:   { label: 'Xanh dương', side: 'top',    codes: [59, 55, 63, 49, 46, 32, 16, 50, 20], viewAngle: { x: -64, y: -25 } },
+    pink:   { label: 'Hồng',       side: 'left',   codes: [51, 12, 36, 53, 37, 19, 57, 24, 43], viewAngle: { x: -22, y: 66 } },
+    yellow: { label: 'Vàng',       side: 'front',  codes: [17, 33, 54, 38, 48, 34, 13, 40, 11], viewAngle: { x: -22, y: -24 } },
+    white:  { label: 'Trắng',      side: 'right',  codes: [21, 26, 39, 60, 52, 30, 62, 27, 41], viewAngle: { x: -22, y: -114 } },
+    green:  { label: 'Xanh lá',    side: 'back',   codes: [28, 42, 22, 45, 44, 18, 35, 47, 14], viewAngle: { x: -22, y: 156 } },
+    orange: { label: 'Cam',        side: 'bottom', codes: [31, 58, 15, 56, 25, 23, 29, 61, 10], viewAngle: { x: 64,  y: -25 } }
+  };
+
+  const sideToViewAngle = {
+    top:    { x: -68, y: -20, faceKey: 'blue' },
+    bottom: { x: 68,  y: -20, faceKey: 'orange' },
+    front:  { x: -18, y: -15, faceKey: 'yellow' },
+    back:   { x: -18, y: 165, faceKey: 'green' },
+    right:  { x: -18, y: -105, faceKey: 'white' },
+    left:   { x: -18, y: 75,  faceKey: 'pink' }
+  };
+
+  // Thông điệp 12 từ: "Phân quyền chặt chẽ và sao lưu định kì bảo vệ dữ liệu"
+  const rubikQuestions = [
+    { word: "Phân", q: "Biện pháp cốt lõi giúp hạn chế người dùng xem hoặc sửa nhầm bảng dữ liệu là gì?", options: [{ text: "A. Đổi hình nền", code: 21 }, { text: "B. Phân quyền truy cập", code: 14 }, { text: "C. Tăng độ sáng màn hình", code: 25 }, { text: "D. Tắt âm thanh", code: 16 }], correct: 1 },
+    { word: "quyền", q: "Trong SQL, nhóm lệnh nào dùng để cấp và thu hồi quyền truy cập CSDL?", options: [{ text: "A. TCL", code: 31 }, { text: "B. DDL", code: 43 }, { text: "C. DCL (GRANT, REVOKE)", code: 59 }, { text: "D. HTML", code: 27 }], correct: 2 },
+    { word: "chặt", q: "Nguyên tắc bảo mật nào yêu cầu chỉ cấp đúng mức quyền tối thiểu cần thiết cho công việc?", options: [{ text: "A. Đặc quyền tối thiểu", code: 36 }, { text: "B. Toàn quyền mặc định", code: 50 }, { text: "C. Công khai mật khẩu", code: 19 }, { text: "D. Bỏ xác thực", code: 60 }], correct: 0 },
+    { word: "chẽ", q: "Để chống truy cập trái phép qua tài khoản, hệ QTCSDL cần thực hiện bước nào trước tiên?", options: [{ text: "A. Xoá bảng", code: 41 }, { text: "B. Tắt tường lửa", code: 28 }, { text: "C. Mở cổng công khai", code: 53 }, { text: "D. Xác thực người dùng", code: 48 }], correct: 3 },
+    { word: "và", q: "Mật khẩu truy cập CSDL nên được lưu trữ như thế nào để tăng an toàn?", options: [{ text: "A. Văn bản thuần", code: 15 }, { text: "B. Băm / mã hoá an toàn", code: 26 }, { text: "C. Dán trên màn hình", code: 33 }, { text: "D. Dùng chung '123456'", code: 49 }], correct: 1 },
+    { word: "sao", q: "Câu lệnh SQL nào dùng để cấp quyền đọc dữ liệu cho một tài khoản?", options: [{ text: "A. GRANT", code: 44 }, { text: "B. DROP", code: 12 }, { text: "C. TRUNCATE", code: 39 }, { text: "D. ALTER", code: 56 }], correct: 0 },
+    { word: "lưu", q: "Câu lệnh SQL nào dùng để thu hồi quyền đã cấp trước đó?", options: [{ text: "A. INSERT", code: 63 }, { text: "B. SELECT", code: 24 }, { text: "C. REVOKE", code: 10 }, { text: "D. CREATE", code: 35 }], correct: 2 },
+    { word: "định", q: "Tệp nhật kí (log) trong hệ QTCSDL có tác dụng chính là gì?", options: [{ text: "A. Nén ảnh", code: 57 }, { text: "B. Ghi nhận lịch sử truy cập & hỗ trợ phục hồi", code: 17 }, { text: "C. Trang trí giao diện", code: 62 }, { text: "D. Tăng dung lượng RAM", code: 18 }], correct: 1 },
+    { word: "kì", q: "Khi xảy ra sự cố mã độc hoặc hỏng ổ cứng, giải pháp nào giúp khôi phục CSDL?", options: [{ text: "A. Bản sao lưu dự phòng", code: 55 }, { text: "B. Tải lại trình duyệt", code: 23 }, { text: "C. Đổi tên thư mục", code: 47 }, { text: "D. Xoá bộ nhớ đệm", code: 30 }], correct: 0 },
+    { word: "bảo", q: "Vì sao nên lưu bản sao lưu CSDL ở thiết bị hoặc vị trí tách biệt với máy chủ chính?", options: [{ text: "A. Để tốn thêm chi phí", code: 51 }, { text: "B. Để giảm tốc độ mạng", code: 34 }, { text: "C. Để ẩn biểu tượng", code: 45 }, { text: "D. Tránh mất cả bản chính lẫn bản sao khi có sự cố", code: 61 }], correct: 3 },
+    { word: "vệ", q: "Kĩ thuật nào giúp dữ liệu khó bị đọc trộm ngay cả khi tệp lưu trữ bị rò rỉ?", options: [{ text: "A. Phóng to phông chữ", code: 20 }, { text: "B. Mã hoá dữ liệu", code: 37 }, { text: "C. Đổi màu khung", code: 11 }, { text: "D. Tắt tự động lưu", code: 52 }], correct: 1 },
+    { word: "dữ liệu", q: "Trong các hành động sau, hành động nào góp phần bảo vệ an toàn hệ CSDL?", options: [{ text: "A. Cập nhật bản vá, kiểm tra quyền và diễn tập phục hồi", code: 22 }, { text: "B. Chia sẻ tài khoản quản trị", code: 29 }, { text: "C. Bỏ qua cảnh báo đăng nhập lạ", code: 46 }, { text: "D. Không sao lưu nhiều năm", code: 13 }], correct: 0 }
+  ];
+
+  // 4 bài tập thực hành bảo mật & phân quyền SQL (DCL)
+  const labExercises = [
+    {
+      id: 1,
+      short: "Bài 1: Cấp quyền SELECT",
+      title: "Bài 1. Cấp quyền xem dữ liệu (SELECT) cho tài khoản guest",
+      prompt: "Viết câu lệnh SQL cấp quyền SELECT trên toàn bộ bảng của CSDL 'thuvienso' (thuvienso.*) cho tài khoản guest.",
+      sample: "Cú pháp: GRANT SELECT ON <CSDL>.* TO <user>;",
+      starter: `-- Cấp quyền chỉ đọc trên thuvienso.* cho guest\n`,
+      solution: `GRANT SELECT ON thuvienso.* TO guest;`,
+      hint: "Dùng lệnh: <code>GRANT SELECT ON thuvienso.* TO guest;</code>",
+      check: (code) => {
+        const norm = code.trim().replace(/\s+/g, ' ').toLowerCase();
+        if (norm.includes('grant') && norm.includes('select') && norm.includes('thuvienso.*') && norm.includes('to guest')) {
+          return { ok: true, msg: "Chính xác! Tài khoản guest chỉ được đọc dữ liệu, không thể sửa/xoá." };
+        }
+        return { ok: false, msg: "Kiểm tra lại: GRANT SELECT ON thuvienso.* TO guest;" };
+      }
+    },
+    {
+      id: 2,
+      short: "Bài 2: Thu hồi DELETE",
+      title: "Bài 2. Thu hồi quyền xoá (DELETE) trên bảng docgia",
+      prompt: "Phát hiện tài khoản staff không cần quyền xoá dữ liệu, hãy viết lệnh thu hồi quyền DELETE trên thuvienso.docgia từ staff.",
+      sample: "Cú pháp: REVOKE DELETE ON <CSDL>.<bang> FROM <user>;",
+      starter: `-- Thu hồi quyền DELETE trên thuvienso.docgia từ staff\n`,
+      solution: `REVOKE DELETE ON thuvienso.docgia FROM staff;`,
+      hint: "Dùng lệnh: <code>REVOKE DELETE ON thuvienso.docgia FROM staff;</code>",
+      check: (code) => {
+        const norm = code.trim().replace(/\s+/g, ' ').toLowerCase();
+        if (norm.includes('revoke') && norm.includes('delete') && norm.includes('thuvienso.docgia') && norm.includes('from staff')) {
+          return { ok: true, msg: "Rất tốt! Quyền DELETE đã bị thu hồi khỏi tài khoản staff." };
+        }
+        return { ok: false, msg: "Kiểm tra lại: REVOKE DELETE ON thuvienso.docgia FROM staff;" };
+      }
+    },
+    {
+      id: 3,
+      short: "Bài 3: Cấp quyền INSERT",
+      title: "Bài 3. Cấp quyền thêm bản ghi (INSERT) cho thủ thư",
+      prompt: "Viết câu lệnh SQL cấp quyền INSERT trên bảng thuvienso.muontra cho người dùng librarian.",
+      sample: "Cú pháp: GRANT INSERT ON <CSDL>.<bang> TO <user>;",
+      starter: `-- Cấp quyền INSERT trên thuvienso.muontra cho librarian\n`,
+      solution: `GRANT INSERT ON thuvienso.muontra TO librarian;`,
+      hint: "Dùng lệnh: <code>GRANT INSERT ON thuvienso.muontra TO librarian;</code>",
+      check: (code) => {
+        const norm = code.trim().replace(/\s+/g, ' ').toLowerCase();
+        if (norm.includes('grant') && norm.includes('insert') && norm.includes('thuvienso.muontra') && norm.includes('to librarian')) {
+          return { ok: true, msg: "Chính xác! Thủ thư có thể ghi nhận phiếu mượn trả mới." };
+        }
+        return { ok: false, msg: "Kiểm tra lại: GRANT INSERT ON thuvienso.muontra TO librarian;" };
+      }
+    },
+    {
+      id: 4,
+      short: "Bài 4: Thu hồi toàn quyền",
+      title: "Bài 4. Thu hồi mọi quyền trên CSDL tạm thời",
+      prompt: "Sau khi kết thúc dự án, hãy thu hồi tất cả quyền (ALL PRIVILEGES) trên CSDL temp_db.* khỏi tài khoản intern.",
+      sample: "Cú pháp: REVOKE ALL PRIVILEGES ON <CSDL>.* FROM <user>;",
+      starter: `-- Thu hồi ALL PRIVILEGES trên temp_db.* từ intern\n`,
+      solution: `REVOKE ALL PRIVILEGES ON temp_db.* FROM intern;`,
+      hint: "Dùng lệnh: <code>REVOKE ALL PRIVILEGES ON temp_db.* FROM intern;</code>",
+      check: (code) => {
+        const norm = code.trim().replace(/\s+/g, ' ').toLowerCase();
+        if (norm.includes('revoke') && norm.includes('all') && norm.includes('temp_db.*') && norm.includes('from intern')) {
+          return { ok: true, msg: "Hoàn hảo! Tài khoản thực tập sinh đã được thu hồi toàn bộ quyền sau dự án." };
+        }
+        return { ok: false, msg: "Kiểm tra lại: REVOKE ALL PRIVILEGES ON temp_db.* FROM intern;" };
+      }
+    }
+  ];
+
+  // ÂM THANH & PHÁO HOA
+  let audioCtx = null, musicInterval = null, isMusicPlaying = false;
+  const volumeLevels = [0.3, 0.55, 0.8]; let volIndex = 0;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function cycleVolume() {
+    volIndex = (volIndex + 1) % volumeLevels.length;
+    document.getElementById('vol-btn').textContent = `🔊 ${Math.round(volumeLevels[volIndex] * 100)}%`;
+    document.getElementById('custom-audio-player').volume = volumeLevels[volIndex];
+  }
+  function loadCustomAudio(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const customAudio = document.getElementById('custom-audio-player');
+    customAudio.src = URL.createObjectURL(file); customAudio.volume = volumeLevels[volIndex];
+    document.getElementById('music-title').textContent = `♫ ${file.name}`;
+    if (musicInterval) clearInterval(musicInterval);
+    customAudio.play(); isMusicPlaying = true; syncMusicButtons();
+  }
+  function syncMusicButtons() {
+    const btn = document.getElementById('btn-music'), hdrBtn = document.getElementById('header-music-btn');
+    btn.textContent = isMusicPlaying ? 'Tắt nhạc' : 'Bật nhạc';
+    hdrBtn.textContent = isMusicPlaying ? '🔊 Tắt nhạc' : '🎵 Bật nhạc';
+    hdrBtn.classList.toggle('music-active', isMusicPlaying);
+  }
+  function toggleMusic() {
+    const status = document.getElementById('music-status'), customAudio = document.getElementById('custom-audio-player');
+    if (isMusicPlaying) {
+      if (musicInterval) clearInterval(musicInterval); customAudio.pause(); isMusicPlaying = false;
+      status.textContent = 'Đã tắt nhạc nền.'; syncMusicButtons(); return;
+    }
+    if (customAudio.src) { customAudio.volume = volumeLevels[volIndex]; customAudio.play(); isMusicPlaying = true; syncMusicButtons(); return; }
+    ensureAudioCtx();
+    const melody = [261.63, 329.63, 392.00, 523.25, 246.94, 293.66, 392.00, 493.88, 220.00, 261.63, 329.63, 440.00, 174.61, 220.00, 261.63, 349.23];
+    let step = 0; isMusicPlaying = true; status.textContent = 'Đang phát giai điệu thư giãn...'; syncMusicButtons();
+    musicInterval = setInterval(() => {
+      if (!isMusicPlaying) return;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.value = melody[step % melody.length];
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(volumeLevels[volIndex] * 0.12, audioCtx.currentTime + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.58);
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.6); step++;
+    }, 520);
+  }
+  function playWinChime() {
+    ensureAudioCtx();
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'triangle'; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.09 + 0.35);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + idx * 0.09); osc.stop(audioCtx.currentTime + idx * 0.09 + 0.35);
+    });
+  }
+  function playErrorTone() {
+    ensureAudioCtx();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, audioCtx.currentTime); osc.frequency.linearRampToValueAtTime(160, audioCtx.currentTime + 0.18);
+    gain.gain.setValueAtTime(0.04, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.22);
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.22);
+  }
+  function playVictoryFanfare() {
+    ensureAudioCtx();
+    [{ f: 523.25, t: 0, d: 0.16 }, { f: 659.25, t: 0.14, d: 0.16 }, { f: 783.99, t: 0.28, d: 0.18 }, { f: 1046.5, t: 0.44, d: 0.55 }, { f: 783.99, t: 0.72, d: 0.18 }, { f: 1046.5, t: 0.9, d: 0.85 }].forEach(n => {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'triangle'; osc.frequency.value = n.f;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime + n.t);
+      gain.gain.linearRampToValueAtTime(0.11, audioCtx.currentTime + n.t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + n.t + n.d);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + n.t); osc.stop(audioCtx.currentTime + n.t + n.d + 0.05);
+    });
+  }
+
+  // CONFETTI
+  const confettiCanvas = document.getElementById('confetti-canvas'), cCtx = confettiCanvas.getContext('2d');
+  let confettiParticles = [], confettiAnimId = null;
+  function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+  window.addEventListener('resize', resizeConfetti); resizeConfetti();
+  function launchConfetti(count = 150) {
+    const colors = ['#f59e0b', '#fde047', '#3b82f6', '#38bdf8', '#10b981', '#ffffff'];
+    for (let i = 0; i < count; i++) {
+      confettiParticles.push({
+        x: window.innerWidth / 2 + (Math.random() - 0.5) * 180, y: window.innerHeight * 0.45,
+        vx: (Math.random() - 0.5) * 14, vy: Math.random() * -14 - 4, size: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)], rotation: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 10, gravity: 0.28, alpha: 1
+      });
+    }
+    if (!confettiAnimId) animateConfetti();
+  }
+  function animateConfetti() {
+    cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    confettiParticles.forEach(p => {
+      p.vy += p.gravity; p.x += p.vx; p.y += p.vy; p.rotation += p.rotSpeed; p.alpha -= 0.008;
+      cCtx.save(); cCtx.globalAlpha = Math.max(0, p.alpha); cCtx.translate(p.x, p.y); cCtx.rotate((p.rotation * Math.PI) / 180);
+      cCtx.fillStyle = p.color; cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6); cCtx.restore();
+    });
+    confettiParticles = confettiParticles.filter(p => p.alpha > 0 && p.y < confettiCanvas.height + 40);
+    confettiAnimId = confettiParticles.length > 0 ? requestAnimationFrame(animateConfetti) : null;
+  }
+  function openEpicModal() { document.getElementById('epic-modal').classList.add('open'); launchConfetti(180); setTimeout(() => launchConfetti(120), 650); }
+  function closeEpicModal() { document.getElementById('epic-modal').classList.remove('open'); }
+
+  // ĐIỀU HƯỚNG
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._timer); el._timer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+  function updateProgressUI() {
+    const count = state.completedTabs.size;
+    document.getElementById('progress-count').textContent = `${count}/4`;
+    document.getElementById('progress-fill').style.width = `${(count / 4) * 100}%`;
+    const labels = ['01 Khởi động', '02 Khám phá', '03 Luyện tập', '04 Vận dụng'];
+    for (let i = 1; i <= 4; i++) {
+      const btn = document.getElementById(`tab-btn-${i}`);
+      btn.classList.remove('locked', 'completed');
+      if (i > state.unlockedTab) { btn.classList.add('locked'); btn.textContent = `🔒 ${labels[i - 1]}`; }
+      else if (state.completedTabs.has(i)) { btn.classList.add('completed'); btn.textContent = `✓ ${labels[i - 1]}`; }
+      else btn.textContent = labels[i - 1];
+    }
+  }
+  function switchTab(tabNum) {
+    if (tabNum > state.unlockedTab) { showToast('🔒 Hoàn thành điều kiện ở chặng hiện tại để mở khóa!'); return; }
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`panel-${tabNum}`).classList.add('active');
+    document.getElementById(`tab-btn-${tabNum}`).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  }
+
+  // CHẶNG 1: KHỞI ĐỘNG
+  function toggleWarmupMode() {
+    const codeBox = document.getElementById('warmup-code');
+    const btn = document.getElementById('btn-toggle-warmup');
+    state.warmup.protectedMode = !state.warmup.protectedMode;
+    state.warmup.toggled = true;
+    if (state.warmup.protectedMode) {
+      btn.textContent = 'Quay lại trạng thái chưa bảo mật';
+      btn.classList.replace('btn-primary', 'btn-secondary');
+      codeBox.textContent = `# Trạng thái 2: CSDL ĐÃ áp dụng bảo mật & sao lưu\n- Xác thực mạnh + phân quyền rõ ràng (guest chỉ SELECT, mod hạn chế).\n- Mã hoá dữ liệu nhạy cảm khi truyền và lưu trữ.\n- Sao lưu định kì (toàn bộ + tăng dần) & diễn tập phục hồi.\n- Ghi nhật kí truy cập (log) phục vụ giám sát, kiểm toán.`;
+    } else {
+      btn.textContent = 'Bật cơ chế bảo vệ';
+      btn.classList.replace('btn-secondary', 'btn-primary');
+      codeBox.textContent = `# Trạng thái 1: CSDL CHƯA có cơ chế bảo mật & sao lưu\n- Tài khoản mặc định dùng chung mật khẩu yếu -> dễ bị xâm nhập.\n- Người dùng không liên quan vẫn đọc được bảng điểm / lương.\n- Không có bản sao lưu định kì -> mã độc mã hoá là mất dữ liệu.\n- Không bật nhật kí (log) -> khó truy vết khi xảy ra sự cố.`;
+    }
+    const li = document.getElementById('chk-w-toggle');
+    li.textContent = '✓ Chuyển đổi xem trạng thái hệ CSDL khi bật cơ chế bảo mật & sao lưu.';
+    li.classList.add('done');
+    checkWarmupUnlock();
+  }
+  function answerWarmup(btn, isCorrect) {
+    document.querySelectorAll('#warmup-quiz .quiz-option').forEach(b => b.classList.remove('wrong'));
+    if (isCorrect) {
+      btn.classList.add('correct'); state.warmup.quizPassed = true;
+      const li = document.getElementById('chk-w-quiz');
+      li.textContent = '✓ Trả lời đúng câu hỏi kiểm tra nhanh.'; li.classList.add('done');
+      playWinChime(); showToast('Chính xác!');
+    } else {
+      btn.classList.add('wrong'); playErrorTone(); showToast('Chưa chính xác, thử chọn lại nhé!');
+    }
+    checkWarmupUnlock();
+  }
+  function checkWarmupUnlock() {
+    if (state.warmup.toggled && state.warmup.quizPassed) {
+      state.completedTabs.add(1); state.unlockedTab = Math.max(state.unlockedTab, 2);
+      const nextBtn = document.getElementById('btn-to-tab2');
+      nextBtn.disabled = false; nextBtn.textContent = 'Khám phá kiến thức →';
+      updateProgressUI();
+    }
+  }
+
+  // CHẶNG 2: KHÁM PHÁ
+  function renderSecurityThreats(activeIdx = -1) {
+    const grid = document.getElementById('security-threats-grid');
+    grid.innerHTML = '';
+    securityThreats.forEach((t, idx) => {
+      const card = document.createElement('div');
+      card.className = 'role-card' + (idx === activeIdx ? ' active' : '');
+      card.innerHTML = `<div class="role-icon">${t.icon}</div><div class="role-name">${t.name}</div>`;
+      card.onclick = () => {
+        state.explore.taskTried = true;
+        renderSecurityThreats(idx);
+        document.getElementById('threat-detail-title').textContent = `${t.icon} ${t.name}`;
+        document.getElementById('threat-detail-desc').textContent = t.desc;
+        const li = document.getElementById('chk-e-task');
+        li.textContent = '✓ Hoạt động 1: Nhấn khám phá ít nhất 1 nguy cơ mất an toàn CSDL.';
+        li.classList.add('done');
+        checkExploreUnlock();
+      };
+      grid.appendChild(card);
+    });
+  }
+  function markSkillDone() {
+    state.explore.skillTried = true;
+    const li = document.getElementById('chk-e-skill');
+    li.textContent = '✓ Hoạt động 2 & 3: Tìm hiểu ít nhất 1 cơ chế bảo mật hoặc sao lưu/phục hồi.';
+    li.classList.add('done');
+    checkExploreUnlock();
+  }
+  function showMeasure(type) {
+    const box = document.getElementById('measure-detail-box');
+    const map = {
+      auth: '🔑 Xác thực người dùng:\n• Kiểm tra tài khoản, mật khẩu mạnh và xác thực đa yếu tố (MFA).\n• Khoá tạm thời tài khoản khi đăng nhập sai nhiều lần liên tiếp.',
+      rbac: '👥 Phân quyền truy cập (SQL DCL):\n• Cấp quyền theo vai trò (GRANT SELECT, INSERT, UPDATE).\n• Thu hồi quyền không còn cần thiết (REVOKE DELETE, ALL PRIVILEGES).',
+      encrypt: '🧬 Mã hoá dữ liệu:\n• Biến đổi thông tin nhạy cảm thành dạng khó đọc nếu không có khoá.\n• Bảo vệ dữ liệu cả khi truyền trên mạng lẫn lưu trên đĩa.'
+    };
+    box.textContent = map[type];
+    markSkillDone();
+  }
+  function showBackup(type) {
+    const box = document.getElementById('backup-result');
+    const map = {
+      full: '💾 Sao lưu toàn bộ (Full Backup): Sao chép toàn bộ CSDL tại một thời điểm; dễ phục hồi nhưng tốn dung lượng và thời gian nếu làm quá dày.',
+      inc: '📦 Sao lưu tăng dần (Incremental Backup): Chỉ lưu phần dữ liệu thay đổi từ lần sao lưu trước, giúp tiết kiệm dung lượng và rút ngắn thời gian.',
+      restore: '♻️ Phục hồi dữ liệu (Restore): Khôi phục CSDL về trạng thái an toàn gần nhất sau sự cố, cần kiểm thử định kì để chắc chắn dùng được.',
+      audit: '📋 Nhật kí hệ thống (Audit Log): Ghi lại ai đã đăng nhập, truy vấn hoặc sửa đổi bảng nào để phát hiện bất thường và truy vết.'
+    };
+    box.textContent = map[type];
+    markSkillDone();
+  }
+  function checkExploreUnlock() {
+    if (state.explore.taskTried && state.explore.skillTried) {
+      state.completedTabs.add(2); state.unlockedTab = Math.max(state.unlockedTab, 3);
+      const nextBtn = document.getElementById('btn-to-tab3');
+      nextBtn.disabled = false; nextBtn.textContent = 'Luyện tập Rubik 3D →';
+      updateProgressUI();
+    }
+  }
+
+  // CHẶNG 3: RUBIK 3D
+  let wasDragged = false, isSliceAnimating = false, isAutoSolving = false, cubiesData = [], moveHistory = [];
+  function updateRubikStatsUI() {
+    document.getElementById('rubik-xp').textContent = state.rubik.xp;
+    document.getElementById('rubik-streak').textContent = state.rubik.streak;
+    document.getElementById('rubik-moves').textContent = state.rubik.moves;
+  }
+  function initCubiesData() {
+    cubiesData = []; moveHistory = [];
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+      if (x === 0 && y === 0 && z === 0) continue;
+      const stickers = {};
+      if (y === -1) stickers.top = { code: cubeFaces.blue.codes[(z + 1) * 3 + (x + 1)], color: 'blue' };
+      if (y === 1)  stickers.bottom = { code: cubeFaces.orange.codes[(1 - z) * 3 + (x + 1)], color: 'orange' };
+      if (z === 1)  stickers.front = { code: cubeFaces.yellow.codes[(y + 1) * 3 + (x + 1)], color: 'yellow' };
+      if (z === -1) stickers.back = { code: cubeFaces.green.codes[(y + 1) * 3 + (1 - x)], color: 'green' };
+      if (x === 1)  stickers.right = { code: cubeFaces.white.codes[(y + 1) * 3 + (1 - z)], color: 'white' };
+      if (x === -1) stickers.left = { code: cubeFaces.pink.codes[(y + 1) * 3 + (z + 1)], color: 'pink' };
+      cubiesData.push({ x, y, z, stickers });
+    }
+  }
+  function findSideOfCode(code) {
+    for (const c of cubiesData) for (const side of ['front', 'back', 'right', 'left', 'top', 'bottom']) if (c.stickers[side] && c.stickers[side].code === code) return side;
+    return null;
+  }
+  function focusTargetFace() {
+    if (!state.rubik.awaitingCodeClick || !state.rubik.targetCode) return;
+    const side = findSideOfCode(state.rubik.targetCode);
+    if (!side || !sideToViewAngle[side]) return;
+    const view = sideToViewAngle[side];
+    state.rubik.rotX = view.x; state.rubik.rotY = view.y; applyCubeRotation(true, false);
+    document.querySelectorAll('.face-btn').forEach(b => b.classList.toggle('active', b.dataset.face === view.faceKey));
+    buildRealistic3DRubik(false);
+  }
+  function playSliceClick() {
+    ensureAudioCtx();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(340, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.09);
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.09);
+  }
+  function applyCubeRotation(smooth = false, slowShowcase = false) {
+    const el = document.getElementById('rubik-cube-3d');
+    el.classList.remove('cinematic-pan');
+    el.classList.toggle('smooth-snap', smooth && !slowShowcase);
+    el.classList.toggle('slow-showcase', slowShowcase);
+    el.style.transform = `rotateX(${state.rubik.rotX}deg) rotateY(${state.rubik.rotY}deg)`;
+  }
+  function buildRealistic3DRubik(glowRestored = false) {
+    if (cubiesData.length === 0) initCubiesData();
+    const cubeEl = document.getElementById('rubik-cube-3d');
+    const solvedCodes = new Set(state.rubik.collectedIndices.map(qi => rubikQuestions[qi].options[rubikQuestions[qi].correct].code));
+    let html = '';
+    cubiesData.forEach((c, idx) => {
+      let facesHtml = '';
+      ['front', 'back', 'right', 'left', 'top', 'bottom'].forEach(side => {
+        const s = c.stickers[side];
+        facesHtml += `<div class="cubie-face ${side}">${s ? mkSticker(s.code, s.color, solvedCodes, glowRestored) : ''}</div>`;
+      });
+      html += `<div class="cubie-3d" data-cubie-idx="${idx}" style="transform: translate3d(${c.x * 52}px, ${c.y * 52}px, ${c.z * 52}px);">${facesHtml}</div>`;
+    });
+    cubeEl.innerHTML = html; applyCubeRotation(false);
+  }
+  function rotateRubikSlice(axis, layerVal, angleDeg, instant = false, recordMove = true, durationMs = 400) {
+    if ((isSliceAnimating || isAutoSolving) && !instant && recordMove) return;
+    if (cubiesData.length === 0) initCubiesData();
+    const applyLogic = () => {
+      const dir = angleDeg > 0 ? 1 : -1;
+      cubiesData.forEach(c => {
+        if (c[axis] !== layerVal) return;
+        const { x, y, z, stickers } = c, ns = {};
+        if (axis === 'y') {
+          c.x = dir * z; c.z = -dir * x;
+          if (stickers.top) ns.top = stickers.top; if (stickers.bottom) ns.bottom = stickers.bottom;
+          if (dir === 1) { if (stickers.front) ns.right = stickers.front; if (stickers.right) ns.back = stickers.right; if (stickers.back) ns.left = stickers.back; if (stickers.left) ns.front = stickers.left; }
+          else { if (stickers.front) ns.left = stickers.front; if (stickers.left) ns.back = stickers.left; if (stickers.back) ns.right = stickers.back; if (stickers.right) ns.front = stickers.right; }
+        } else if (axis === 'x') {
+          c.y = -dir * z; c.z = dir * y;
+          if (stickers.left) ns.left = stickers.left; if (stickers.right) ns.right = stickers.right;
+          if (dir === 1) { if (stickers.front) ns.top = stickers.front; if (stickers.top) ns.back = stickers.top; if (stickers.back) ns.bottom = stickers.back; if (stickers.bottom) ns.front = stickers.bottom; }
+          else { if (stickers.front) ns.bottom = stickers.front; if (stickers.bottom) ns.back = stickers.bottom; if (stickers.back) ns.top = stickers.back; if (stickers.top) ns.front = stickers.top; }
+        } else if (axis === 'z') {
+          c.x = -dir * y; c.y = dir * x;
+          if (stickers.front) ns.front = stickers.front; if (stickers.back) ns.back = stickers.back;
+          if (dir === 1) { if (stickers.top) ns.right = stickers.top; if (stickers.right) ns.bottom = stickers.right; if (stickers.bottom) ns.left = stickers.bottom; if (stickers.left) ns.top = stickers.left; }
+          else { if (stickers.top) ns.left = stickers.top; if (stickers.left) ns.bottom = stickers.left; if (stickers.bottom) ns.right = stickers.bottom; if (stickers.right) ns.top = stickers.right; }
+        }
+        c.stickers = ns;
+      });
+      if (recordMove) { moveHistory.push([axis, layerVal, angleDeg]); if (!instant) { state.rubik.moves++; updateRubikStatsUI(); } }
+    };
+    if (instant) { applyLogic(); return; }
+    isSliceAnimating = true; playSliceClick();
+    const cubeEl = document.getElementById('rubik-cube-3d');
+    const pivot = document.createElement('div'); pivot.className = 'rubik-layer-pivot';
+    pivot.style.transition = `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+    cubiesData.forEach((c, idx) => { if (c[axis] === layerVal) { const el = cubeEl.querySelector(`[data-cubie-idx="${idx}"]`); if (el) pivot.appendChild(el); } });
+    cubeEl.appendChild(pivot);
+    const rotProp = axis === 'x' ? 'rotateX' : (axis === 'y' ? 'rotateY' : 'rotateZ');
+    requestAnimationFrame(() => requestAnimationFrame(() => { pivot.style.transform = `${rotProp}(${angleDeg}deg)`; }));
+    setTimeout(() => { applyLogic(); isSliceAnimating = false; buildRealistic3DRubik(); }, durationMs + 30);
+  }
+  function shuffleRubikCube() {
+    if (isSliceAnimating || isAutoSolving) return;
+    const moves = [['y', -1, 90], ['y', 1, -90], ['x', -1, -90], ['x', 1, 90], ['z', 1, 90], ['z', -1, -90]];
+    for (let i = 0; i < 6; i++) { const m = moves[Math.floor(Math.random() * moves.length)]; rotateRubikSlice(m[0], m[1], m[2], true, true); }
+    playSliceClick(); buildRealistic3DRubik(); showToast('🔀 Đã xáo trộn khối Rubik 3D!');
+  }
+  function animateRubikAutoSolve(showModalAfter = false) {
+    if (isAutoSolving) return; isAutoSolving = true;
+    const stage = document.getElementById('rubik-stage'), banner = document.getElementById('rubik-solve-banner');
+    stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    stage.classList.add('auto-solving'); banner.textContent = '✨ Đang xoay Rubik về đúng các mặt...'; banner.classList.add('show');
+    if (moveHistory.length === 0) { [['y', -1, 90], ['x', 1, 90], ['z', 1, 90], ['y', 1, -90]].forEach(m => rotateRubikSlice(m[0], m[1], m[2], true, true)); buildRealistic3DRubik(); }
+    const stepsToUndo = moveHistory.slice().reverse(); moveHistory = [];
+    state.rubik.rotX = -26; state.rubik.rotY = -38; applyCubeRotation(true, false);
+    const runStep = (idx) => {
+      if (idx >= stepsToUndo.length) {
+        initCubiesData(); buildRealistic3DRubik(true);
+        state.rubik.rotX = -22; state.rubik.rotY = 322; applyCubeRotation(true, true);
+        playVictoryFanfare(); launchConfetti(140); banner.textContent = '✅ Tuyệt vời! 6 mặt Rubik đã hoàn nguyên!';
+        setTimeout(() => { state.rubik.rotY = -36; applyCubeRotation(false, false); stage.classList.remove('auto-solving'); banner.classList.remove('show'); isAutoSolving = false; if (showModalAfter) openEpicModal(); }, 2500);
+        return;
+      }
+      const ang = [{ x: -30, y: -55 }, { x: -18, y: 28 }, { x: -34, y: -15 }, { x: -24, y: 42 }][idx % 4];
+      state.rubik.rotX = ang.x; state.rubik.rotY = ang.y;
+      const cubeEl = document.getElementById('rubik-cube-3d');
+      cubeEl.classList.remove('smooth-snap', 'slow-showcase'); cubeEl.classList.add('cinematic-pan');
+      cubeEl.style.transform = `rotateX(${ang.x}deg) rotateY(${ang.y}deg)`;
+      const [axis, layerVal, angleDeg] = stepsToUndo[idx];
+      rotateRubikSlice(axis, layerVal, -angleDeg, false, false, 720);
+      setTimeout(() => runStep(idx + 1), 860);
+    };
+    setTimeout(() => runStep(0), 500);
+  }
+  function mkSticker(code, colorKey, solvedCodes, glowRestored = false) {
+    const isTarget = state.rubik.awaitingCodeClick && state.rubik.targetCode === code;
+    return `<div class="sticker-tile st-${colorKey} ${solvedCodes.has(code) ? 'solved-tile' : ''} ${glowRestored ? 'restored-glow' : ''} ${isTarget ? 'target-pulse' : ''}" onclick="if(!wasDragged){event.stopPropagation();handleRubikCodeClick(${code});}">${code}</div>`;
+  }
+  function rotateToFace(faceKey, btnEl) {
+    state.rubik.activeFace = faceKey;
+    document.querySelectorAll('.face-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    state.rubik.rotX = cubeFaces[faceKey].viewAngle.x; state.rubik.rotY = cubeFaces[faceKey].viewAngle.y; applyCubeRotation(true);
+  }
+  function initRubikDragControls() {
+    const stage = document.getElementById('rubik-stage');
+    let down = false, sx = 0, sy = 0, srx = 0, sry = 0;
+    stage.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      down = true; wasDragged = false; sx = e.clientX; sy = e.clientY; srx = state.rubik.rotX; sry = state.rubik.rotY;
+      document.getElementById('rubik-cube-3d').classList.remove('smooth-snap', 'slow-showcase', 'cinematic-pan');
+    });
+    window.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) wasDragged = true;
+      state.rubik.rotY = sry + dx * 0.65; state.rubik.rotX = Math.max(-85, Math.min(85, srx - dy * 0.65)); applyCubeRotation(false);
+    });
+    window.addEventListener('pointerup', () => { if (!down) return; down = false; setTimeout(() => { wasDragged = false; }, 60); });
+  }
+  function renderFlatCodeMatrix() {
+    const solvedCodes = new Set(state.rubik.collectedIndices.map(qi => rubikQuestions[qi].options[rubikQuestions[qi].correct].code));
+    let html = '';
+    ['blue', 'pink', 'yellow', 'white', 'green', 'orange'].forEach(fk => cubeFaces[fk].codes.forEach(code => {
+      html += `<button class="flat-cell fc-${fk} ${solvedCodes.has(code) ? 'solved-cell' : ''}" onclick="handleRubikCodeClick(${code})">${code}</button>`;
+    }));
+    document.getElementById('flat-code-matrix').innerHTML = html;
+  }
+  function renderRubikQuestion() {
+    const qIdx = state.rubik.currentQIndex, item = rubikQuestions[qIdx], done = state.rubik.collectedIndices.includes(qIdx);
+    document.getElementById('rubik-progress-label').textContent = `Chặng 3 – Bảo mật & an toàn CSDL • Câu ${qIdx + 1}/12`;
+    document.getElementById('rubik-q-title').textContent = item.q;
+    const c = document.getElementById('rubik-q-options'); c.innerHTML = '';
+    item.options.forEach((opt, oIdx) => {
+      const btn = document.createElement('button'); btn.className = 'quiz-option' + (done && oIdx === item.correct ? ' correct' : '');
+      btn.innerHTML = `<span>${opt.text}</span><span class="code-badge">${opt.code}</span>`;
+      btn.onclick = () => selectRubikOption(oIdx, btn); c.appendChild(btn);
+    });
+    document.getElementById('btn-hint-face').classList.remove('show');
+    if (done) {
+      document.getElementById('target-code-display').textContent = item.options[item.correct].code;
+      document.getElementById('rubik-instruction').textContent = `✓ Đã thu thập từ khóa "${item.word}".`;
+      document.getElementById('btn-next-question').style.display = state.rubik.collectedIndices.length < 12 ? 'inline-flex' : 'none';
+    } else {
+      state.rubik.awaitingCodeClick = false; state.rubik.targetCode = null;
+      document.getElementById('target-code-display').textContent = '—';
+      document.getElementById('rubik-instruction').textContent = 'Hãy chọn đáp án trước.';
+      document.getElementById('btn-next-question').style.display = 'none';
+    }
+  }
+  function selectRubikOption(oIdx, btnEl) {
+    const qIdx = state.rubik.currentQIndex; if (state.rubik.collectedIndices.includes(qIdx)) return;
+    const item = rubikQuestions[qIdx];
+    document.querySelectorAll('#rubik-q-options .quiz-option').forEach(b => b.classList.remove('wrong', 'correct'));
+    if (oIdx === item.correct) {
+      btnEl.classList.add('correct'); const code = item.options[oIdx].code;
+      state.rubik.awaitingCodeClick = true; state.rubik.targetCode = code;
+      state.rubik.streak++; state.rubik.xp += 10 + Math.min(state.rubik.streak * 2, 10); updateRubikStatsUI();
+      document.getElementById('target-code-display').textContent = code;
+      document.getElementById('rubik-instruction').innerHTML = `✓ Chính xác! Xoay khối Rubik 3D để bấm vào ô số <strong style="color:#1e3a8a;">${code}</strong> nhận từ khóa.`;
+      document.getElementById('btn-hint-face').classList.add('show');
+      buildRealistic3DRubik(false); playWinChime();
+    } else {
+      btnEl.classList.add('wrong'); state.rubik.streak = 0; updateRubikStatsUI(); playErrorTone();
+      document.getElementById('rubik-instruction').textContent = '✗ Đáp án chưa đúng, em thử lại nhé!';
+    }
+  }
+  function handleRubikCodeClick(code) {
+    if (!state.rubik.awaitingCodeClick) { showToast('Hãy chọn đáp án đúng trước khi bấm ô số trên Rubik!'); return; }
+    if (code === state.rubik.targetCode) {
+      const qIdx = state.rubik.currentQIndex;
+      if (!state.rubik.collectedIndices.includes(qIdx)) { state.rubik.collectedIndices.push(qIdx); state.rubik.xp += 15; updateRubikStatsUI(); }
+      state.rubik.awaitingCodeClick = false; document.getElementById('btn-hint-face').classList.remove('show'); playWinChime();
+      document.getElementById('rubik-instruction').innerHTML = `🎉 Giải mã thành công! Từ khóa: <strong>"${rubikQuestions[qIdx].word}"</strong> (+15 XP).`;
+      updateCollectedUI(); buildRealistic3DRubik(); renderFlatCodeMatrix(); renderWordBank();
+      if (state.rubik.collectedIndices.length < 12) document.getElementById('btn-next-question').style.display = 'inline-flex';
+      else { document.getElementById('btn-next-question').style.display = 'none'; launchConfetti(90); showToast('🏆 Đã thu đủ 12 từ! Hãy sắp xếp thông điệp bên dưới.'); }
+      checkRubikUnlock();
+    } else { playErrorTone(); showToast(`Chưa đúng ô mã ${state.rubik.targetCode}!`); }
+  }
+  function goToNextUnsolvedQuestion() {
+    for (let s = 1; s <= 12; s++) {
+      const next = (state.rubik.currentQIndex + s) % 12;
+      if (!state.rubik.collectedIndices.includes(next)) { state.rubik.currentQIndex = next; renderRubikQuestion(); return; }
+    }
+  }
+  function updateCollectedUI() {
+    const n = state.rubik.collectedIndices.length;
+    document.getElementById('collected-count').textContent = n;
+    document.getElementById('rubik-chk-num').textContent = n;
+    const box = document.getElementById('collected-words-box');
+    box.innerHTML = n === 0 ? '<span style="color:#94a3b8;font-size:0.82rem;">Các từ khóa giải mã được sẽ hiển thị tại đây...</span>' : '';
+    state.rubik.collectedIndices.forEach(qi => { const sp = document.createElement('span'); sp.className = 'collected-word-pill'; sp.textContent = rubikQuestions[qi].word; box.appendChild(sp); });
+    if (n === 12) { const li = document.getElementById('chk-r-12'); li.innerHTML = '✓ Giải đúng 12 câu hỏi và thu đủ 12 từ (12/12).'; li.classList.add('done'); }
+  }
+  function renderWordBank() {
+    const bank = document.getElementById('word-bank'); bank.innerHTML = '';
+    [5, 0, 9, 2, 11, 6, 1, 8, 4, 10, 3, 7].forEach(idx => {
+      if (!state.rubik.collectedIndices.includes(idx)) return;
+      const chip = document.createElement('button'); chip.className = 'word-chip bank'; chip.textContent = rubikQuestions[idx].word;
+      chip.disabled = state.rubik.selectedWords.includes(idx);
+      chip.onclick = () => { state.rubik.selectedWords.push(idx); state.rubik.swapIndex = null; renderSentence(); renderWordBank(); };
+      bank.appendChild(chip);
+    });
+  }
+  function renderSentence() {
+    const box = document.getElementById('user-sentence');
+    if (state.rubik.selectedWords.length === 0) { box.innerHTML = '<span style="color:#94a3b8;font-size:0.84rem;">Thông điệp của em...</span>'; return; }
+    box.innerHTML = '';
+    state.rubik.selectedWords.forEach((wordIdx, pos) => {
+      const c = document.createElement('button'); c.type = 'button';
+      c.className = 'word-chip' + (state.rubik.swapIndex === pos ? ' selected-swap' : '');
+      c.textContent = rubikQuestions[wordIdx].word;
+      c.onclick = () => {
+        if (state.rubik.swapIndex === null) state.rubik.swapIndex = pos;
+        else if (state.rubik.swapIndex === pos) state.rubik.swapIndex = null;
+        else { const i = state.rubik.swapIndex, tmp = state.rubik.selectedWords[i]; state.rubik.selectedWords[i] = state.rubik.selectedWords[pos]; state.rubik.selectedWords[pos] = tmp; state.rubik.swapIndex = null; }
+        renderSentence();
+      };
+      box.appendChild(c);
+    });
+  }
+  function undoLastWord() { state.rubik.selectedWords.pop(); state.rubik.swapIndex = null; renderSentence(); renderWordBank(); }
+  function clearSentence() { state.rubik.selectedWords = []; state.rubik.swapIndex = null; renderSentence(); renderWordBank(); }
+  function checkSecretMessage() {
+    if (state.rubik.selectedWords.length < 12) { showToast('Em cần thu thập và chọn đủ 12 từ trước khi kiểm tra!'); return; }
+    if (state.rubik.selectedWords.every((v, i) => v === i)) {
+      state.rubik.messageSolved = true; state.rubik.xp += 50; updateRubikStatsUI(); playWinChime();
+      showToast('🎉 Chính xác! Hãy quan sát khối Rubik 3D tự động xoay về đúng các mặt...');
+      const li = document.getElementById('chk-r-msg');
+      li.textContent = '✓ Sắp xếp chính xác thông điệp: "Phân quyền chặt chẽ và sao lưu định kì bảo vệ dữ liệu".'; li.classList.add('done');
+      checkRubikUnlock(); animateRubikAutoSolve(true);
+    } else { playErrorTone(); showToast('Thứ tự chưa đúng! Gợi ý: "Phân quyền chặt chẽ..."'); }
+  }
+  function checkRubikUnlock() {
+    if (state.rubik.collectedIndices.length === 12 && state.rubik.messageSolved) {
+      state.completedTabs.add(3); state.unlockedTab = Math.max(state.unlockedTab, 4);
+      document.getElementById('rubik-unlock-hint').textContent = '✓ Đã hoàn thành tất cả nhiệm vụ! Em có thể sang Tab 4.';
+      const b = document.getElementById('btn-to-tab4'); b.disabled = false; b.textContent = 'Vận dụng →'; updateProgressUI();
+    }
+  }
+  function resetRubikGame() {
+    state.rubik.currentQIndex = 0; state.rubik.awaitingCodeClick = false; state.rubik.targetCode = null;
+    state.rubik.collectedIndices = []; state.rubik.selectedWords = []; state.rubik.messageSolved = false;
+    state.rubik.xp = 0; state.rubik.streak = 0; state.rubik.moves = 0; state.rubik.swapIndex = null;
+    updateRubikStatsUI(); initCubiesData(); updateCollectedUI(); renderRubikQuestion(); buildRealistic3DRubik(); renderFlatCodeMatrix(); renderWordBank(); renderSentence();
+  }
+
+  // CHẶNG 4: SQL LAB
+  function renderExerciseTabs() {
+    const wrap = document.getElementById('ex-tabs'); wrap.innerHTML = '';
+    labExercises.forEach((ex, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'ex-tab-btn' + (idx === state.lab.currentIdx ? ' active' : '') + (state.lab.passed.has(idx) ? ' passed' : '');
+      btn.textContent = (state.lab.passed.has(idx) ? '✓ ' : '') + ex.short;
+      btn.onclick = () => selectExercise(idx); wrap.appendChild(btn);
+    });
+  }
+  function selectExercise(idx) {
+    state.lab.currentIdx = idx; const ex = labExercises[idx];
+    document.getElementById('ex-title').textContent = ex.title;
+    document.getElementById('ex-prompt').textContent = ex.prompt;
+    document.getElementById('ex-sample').textContent = ex.sample;
+    document.getElementById('lab-code').value = ex.starter;
+    document.getElementById('lab-hint-body').innerHTML = ex.hint;
+    document.getElementById('lab-output').textContent = 'Nhấn "Kiểm tra câu lệnh" để xem kết quả phân tích...';
+    document.getElementById('lab-output').classList.remove('error');
+    const fb = document.getElementById('lab-feedback'); fb.className = 'feedback-box'; fb.innerHTML = '';
+    renderExerciseTabs();
+  }
+  function resetCurrentExercise() { selectExercise(state.lab.currentIdx); }
+  function loadSolution() { document.getElementById('lab-code').value = labExercises[state.lab.currentIdx].solution; showToast('Đã nạp đáp án tham khảo! Hãy bấm Kiểm tra câu lệnh.'); }
+  function toggleHint() { const d = document.getElementById('lab-hint-details'); d.open = !d.open; }
+  function runAndCheckLab() {
+    const code = document.getElementById('lab-code').value;
+    const outEl = document.getElementById('lab-output');
+    const fbEl = document.getElementById('lab-feedback');
+    const ex = labExercises[state.lab.currentIdx];
+    const clean = code.split('\n').filter(l => !l.trim().startsWith('--')).join(' ').trim();
+    if (!clean) {
+      outEl.classList.add('error'); outEl.textContent = '⚠️ Chưa có câu lệnh SQL nào để kiểm tra.';
+      fbEl.className = 'feedback-box show warn'; fbEl.innerHTML = 'Hãy gõ câu lệnh SQL hoặc bấm <strong>💡 Gợi ý</strong>.';
+      playErrorTone(); return;
+    }
+    const res = ex.check(clean);
+    if (res.ok) {
+      outEl.classList.remove('error');
+      outEl.textContent = `Query OK, 0 rows affected (0.02 sec)\n> ${clean}`;
+      fbEl.className = 'feedback-box show success'; fbEl.innerHTML = `<strong>✅ Đạt yêu cầu!</strong> ${res.msg}`;
+      state.lab.passed.add(state.lab.currentIdx); playWinChime(); renderExerciseTabs();
+      if (state.lab.passed.size >= 2) {
+        state.completedTabs.add(4); updateProgressUI();
+        document.getElementById('celebration-banner').classList.add('show');
+        if (state.lab.passed.size === 4) { playVictoryFanfare(); launchConfetti(140); }
+      }
+    } else {
+      outEl.classList.add('error'); outEl.textContent = `ERROR 1064 (42000): Kiểm tra lại cú pháp SQL!\n> ${clean}`;
+      fbEl.className = 'feedback-box show warn'; fbEl.innerHTML = `<strong>⚠️ Gợi ý sửa:</strong> ${res.msg}`;
+      playErrorTone();
+    }
+  }
+
+  // KHỞI TẠO
+  renderSecurityThreats();
+  renderRubikQuestion();
+  buildRealistic3DRubik();
+  renderFlatCodeMatrix();
+  initRubikDragControls();
+  selectExercise(0);
+</script>
+<script src="tracker.js"></script>
+</body>
+</html>
