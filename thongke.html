@@ -3,165 +3,175 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
-  <title>Bảng Thống Kê Học Tập – Tin học 11 (GV)</title>
+  <title>Bảng Thống Kê Học Tập – Tin học 11</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
   <style>
-    body { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
-
-  <!-- Màn hình đăng nhập GV -->
-  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white max-w-md w-full rounded-2xl shadow-xl border border-slate-200 p-6 space-y-5">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center text-xl font-bold">🔐</div>
-        <div>
-          <h1 class="text-lg font-extrabold text-slate-900">Trang Thống Kê Giáo Viên</h1>
-          <p class="text-xs text-slate-500">Tin học 11 – Kết nối tri thức (11A1 → 11A8)</p>
-        </div>
-      </div>
-      <form id="loginForm" class="space-y-4">
-        <div>
-          <label for="passInput" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Mật khẩu quản trị</label>
-          <input type="password" id="passInput" required placeholder="Nhập mật khẩu GV..."
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
-          <p id="errMsg" class="hidden text-xs text-rose-600 font-semibold mt-1.5">Mật khẩu không chính xác!</p>
-        </div>
-        <div class="flex items-center justify-between gap-3 pt-1">
-          <a href="index.html" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">← Về trang chủ</a>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">Mở thống kê</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Giao diện chính Bảng Thống Kê -->
-  <div id="dashboardScreen" class="hidden max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+  <div class="max-w-7xl mx-auto p-4 md:p-6 space-y-5">
     <!-- Header -->
-    <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <header class="bg-slate-950 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow">
       <div>
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl">📊</span>
-          <h1 class="text-xl sm:text-2xl font-extrabold">Bảng Thống Kê Học Tập – Tin học 11</h1>
-        </div>
-        <p class="text-slate-400 text-xs sm:text-sm mt-1">Theo dõi tiến độ chi tiết 8 lớp (11A1 → 11A8) • Đồng bộ trực tiếp Google Sheets</p>
+        <h1 class="text-xl md:text-2xl font-bold">📊 Bảng Thống Kê Học Tập – Tin học 11</h1>
+        <p class="text-slate-300 text-sm mt-1">Theo dõi tiến độ chi tiết 8 lớp (11A1 → 11A8) • Tổng XP &amp; SQL • Đồng bộ Google Sheets</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button onclick="syncCloud()" id="btnSync" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow transition">↻ Đồng bộ Cloud</button>
-        <button onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm shadow transition">⬇ Xuất file CSV</button>
-        <a href="index.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition">🏠 Trang bài học</a>
-        <button onclick="logoutGV()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-semibold text-xs sm:text-sm transition">Đăng xuất</button>
+      <div class="flex flex-wrap gap-2">
+        <button id="btnSync" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-4 py-2 rounded-xl text-sm">↻ Đồng bộ Cloud</button>
+        <button id="btnExportCsv" class="bg-emerald-500 hover:bg-emerald-400 text-white font-semibold px-4 py-2 rounded-xl text-sm">↓ Xuất file CSV</button>
+        <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-xl text-sm">🏫 Trang bài học</a>
       </div>
-    </div>
+    </header>
 
-    <!-- Bộ lọc -->
-    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Filters -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
       <div>
-        <label for="filterClass" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Lọc theo lớp</label>
-        <select id="filterClass" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
-          <option value="all">Tất cả (11A1 – 11A8)</option>
-          <option value="11A1">11A1</option><option value="11A2">11A2</option>
-          <option value="11A3">11A3</option><option value="11A4">11A4</option>
-          <option value="11A5">11A5</option><option value="11A6">11A6</option>
-          <option value="11A7">11A7</option><option value="11A8">11A8</option>
+        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Lọc theo lớp</label>
+        <select id="filterClass" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+          <option value="ALL">Tất cả (11A1 – 11A8)</option>
         </select>
       </div>
       <div>
-        <label for="filterLesson" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Chọn bài học xem chi tiết</label>
-        <select id="filterLesson" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white"></select>
+        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Chọn bài học</label>
+        <select id="filterLesson" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+          <option value="ALL">📌 Tổng hợp tất cả bài</option>
+        </select>
       </div>
       <div>
-        <label for="searchStudent" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tìm học sinh</label>
-        <input type="text" id="searchStudent" oninput="renderTable()" placeholder="Nhập tên học sinh..."
-          class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Trạng thái</label>
+        <select id="filterStatus" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+          <option value="ALL">Tất cả trạng thái</option>
+          <option value="DONE">Hoàn thành 100%</option>
+          <option value="IN_PROGRESS">Đang làm (&lt; 100%)</option>
+          <option value="NOT_STARTED">Chưa làm (0%)</option>
+        </select>
       </div>
-      <div class="flex items-end">
-        <button onclick="clearLocalCache()" class="w-full px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm transition">🗑 Xóa bộ nhớ tạm</button>
+      <div class="flex gap-2">
+        <input id="searchName" type="text" placeholder="Tìm tên học sinh..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        <button id="btnClearLocal" class="shrink-0 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold px-3 py-2 rounded-xl text-sm">🗑 Xóa tạm</button>
       </div>
-    </div>
+    </section>
 
-    <!-- Thẻ KPI -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-semibold text-slate-500">Tổng HS đã vào học</p>
-        <p id="kpiTotal" class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1">0</p>
+    <!-- Summary KPIs -->
+    <section class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-slate-500">Tổng HS đã vào học</div>
+        <div id="kpiTotal" class="text-2xl font-bold text-blue-600 mt-1">0</div>
       </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-semibold text-slate-500">Đã hoàn thành 100%</p>
-        <p id="kpiDone" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+      <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-slate-500">Hoàn thành 100%</div>
+        <div id="kpiDone" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
       </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-semibold text-slate-500">Đang làm / Chưa xong</p>
-        <p id="kpiDoing" class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1">0</p>
+      <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-slate-500">Đang làm / Chưa xong</div>
+        <div id="kpiActive" class="text-2xl font-bold text-amber-500 mt-1">0</div>
       </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-semibold text-slate-500">Tỉ lệ hoàn thành TB</p>
-        <p id="kpiAvg" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">0%</p>
+      <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-slate-500">Tỉ lệ TB</div>
+        <div id="kpiAvg" class="text-2xl font-bold text-slate-900 mt-1">0%</div>
       </div>
-    </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-slate-500">Tổng XP</div>
+        <div id="kpiXp" class="text-2xl font-bold text-indigo-600 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-slate-500">Tổng SQL đạt</div>
+        <div id="kpiSql" class="text-2xl font-bold text-teal-600 mt-1">0</div>
+      </div>
+    </section>
 
-    <!-- Bảng dữ liệu -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <!-- 11A1 - 11A8 Class Breakdown -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-slate-800">🏫 Thống kê từng lớp (11A1 – 11A8)</h2>
+        <span class="text-xs text-slate-500">Bấm vào thẻ lớp để lọc nhanh</span>
+      </div>
+      <div id="classGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
+    </section>
+
+    <!-- Student Table -->
+    <section class="bg-white rounded-2xl shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
-            <tr id="tableHead"></tr>
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 border-b">
+            <tr>
+              <th class="py-3 px-4">Lớp</th>
+              <th class="py-3 px-4">Họ và tên</th>
+              <th class="py-3 px-4">Tiến độ bài</th>
+              <th class="py-3 px-4">TB</th>
+              <th class="py-3 px-4">Tổng XP</th>
+              <th class="py-3 px-4">Tổng SQL</th>
+              <th class="py-3 px-4">Lần học gần nhất</th>
+              <th class="py-3 px-4 text-right">Chi tiết</th>
+            </tr>
           </thead>
-          <tbody id="tableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          <tbody id="studentTbody" class="divide-y"></tbody>
         </table>
       </div>
-    </div>
+    </section>
 
-    <!-- Cấu hình URL -->
-    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-2">
-      <label for="cloudUrlInput" class="block text-xs font-bold text-slate-700">⚙ Đường dẫn Google Apps Script Web App URL</label>
+    <!-- Cloud Config -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm space-y-2">
+      <label class="block text-xs font-semibold text-slate-600">⚙ Đường dẫn Google Apps Script Web App URL</label>
       <div class="flex flex-col sm:flex-row gap-2">
-        <input type="text" id="cloudUrlInput" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
-        <button onclick="saveUrl()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm">Lưu cấu hình</button>
-        <button onclick="openWebAppInTab()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm">Mở /exec</button>
+        <input id="cloudUrlInput" type="text" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono" placeholder="https://script.google.com/macros/s/.../exec" />
+        <button id="btnSaveUrl" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2 rounded-xl text-sm">Lưu cấu hình</button>
+        <a id="btnOpenExec" target="_blank" rel="noopener" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 rounded-xl text-sm text-center">Mở /exec</a>
       </div>
-      <p id="cloudStatusText" class="text-[11px] text-slate-500">Nếu gặp lỗi kết nối, hãy kiểm tra Deploy Web App: Execute as = <strong>Me</strong>, Who has access = <strong>Anyone</strong>.</p>
+      <p id="statusMsg" class="text-xs text-slate-500">Chưa đồng bộ Cloud.</p>
+    </section>
+  </div>
+
+  <!-- Student Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-xl">
+      <div class="p-4 border-b flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="font-bold text-lg text-slate-900">Chi tiết học sinh</h3>
+          <p id="modalSub" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex gap-2">
+          <button id="btnExportStudentCsv" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">↓ CSV HS</button>
+          <button id="btnCloseModal" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-lg">✕ Đóng</button>
+        </div>
+      </div>
+      <div id="modalBody" class="p-4 overflow-y-auto space-y-3 text-sm"></div>
     </div>
   </div>
 
-  <!-- Toast thông báo -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold"></div>
-
   <script>
-    const DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbzaCQyw7mfFKHvYuGAdrc5EtI8FN_Q1KtUN5hj2NXY2dsz6_fDsud5zDxRPDNRVqEr0/exec";
-    const GV_PASSWORD_HASH = "e7a99923f6741827b26802975d24c4f41046f020671e5b5d83b928b517f0f296";
-    const GV_DEFAULT_PASS = "gv11@2026";
-    const STORAGE_KEY_DB = "tin11_progress_db_v1";
-    const STORAGE_KEY_CLOUD = "tin11_cloud_sheet_url";
-    const SESSION_KEY_TEACHER = "tin11_teacher_authenticated";
+    const CLASSES = ["11A1","11A2","11A3","11A4","11A5","11A6","11A7","11A8"];
+    const STORAGE_KEY = "tin11_tracker_db_v1";
+    const URL_KEY = "tin11_gas_url_v1";
+    const DEFAULT_CLOUD_URL = ""; // Dán URL /exec sạch từ bản triển khai GAS
 
-    let publishedLessons = [15, 16, 17];
-    const lessonTitles = {
-      15: "Bảo mật và an toàn hệ cơ sở dữ liệu",
-      16: "Công việc quản trị cơ sở dữ liệu",
-      17: "Quản trị cơ sở dữ liệu trên máy tính",
-      18: "Thực hành xác định cấu trúc bảng và các trường khoá",
-      19: "Thực hành tạo lập cơ sở dữ liệu và các bảng",
-      20: "Thực hành tạo lập các bảng có khoá ngoài",
-      21: "Thực hành cập nhật và truy xuất dữ liệu các bảng",
-      22: "Thực hành cập nhật bảng dữ liệu có tham chiếu",
-      23: "Thực hành truy xuất dữ liệu qua liên kết các bảng",
-      24: "Thực hành sao lưu dữ liệu"
-    };
+    let db = {};
+    let activeStudentKey = null;
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      clearTimeout(t._tm);
-      t._tm = setTimeout(() => t.classList.add("hidden"), 4500);
+    function sanitizeGasUrl(raw) {
+      let u = String(raw || "").trim();
+      if (!u) return "";
+      u = u.replace(/-\/exec(\b|$)/i, "/exec");
+      return u;
     }
 
-    function normalizeText(str) {
-      return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+    function loadLocalDb() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        db = (parsed && typeof parsed === "object") ? parsed : {};
+      } catch {
+        db = {};
+      }
+    }
+
+    function saveLocalDb() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function getCloudUrl() {
+      const saved = sanitizeGasUrl(localStorage.getItem(URL_KEY));
+      return saved || sanitizeGasUrl(DEFAULT_CLOUD_URL);
     }
 
     function normalizeKey(cls, name) {
@@ -171,255 +181,342 @@
       return String(cls || "").trim().toUpperCase() + "__" + cleanName;
     }
 
-    function getDB() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_DB) || "{}"); } catch { return {}; }
-    }
-    function saveDB(db) {
-      localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(db));
-    }
-
-    async function sha256Hex(str) {
-      const buf = new TextEncoder().encode(str);
-      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    function calcLessonPct(l) {
+      if (!l) return 0;
+      const tabs = [l.tab1, l.tab2, l.tab3, l.tab4].filter(Boolean).length;
+      return Math.round((tabs / 4) * 100);
     }
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const rawPass = document.getElementById("passInput").value.trim();
-      try {
-        const hash = await sha256Hex(rawPass);
-        if (rawPass === GV_DEFAULT_PASS || hash === GV_PASSWORD_HASH) {
-          sessionStorage.setItem(SESSION_KEY_TEACHER, "1");
-          initDashboard();
+    function computeStudentStats(student, lessonFilter) {
+      const lessons = (student && student.lessons) || {};
+      const keys = Object.keys(lessons).sort((a, b) => Number(a) - Number(b));
+      const targetKeys = (lessonFilter === "ALL") ? keys : keys.filter(k => String(k) === String(lessonFilter));
+
+      let totalXp = 0;
+      let totalSql = 0;
+      let pctSum = 0;
+
+      for (const k of targetKeys) {
+        const l = lessons[k] || {};
+        totalXp += Number(l.xp) || 0;
+        totalSql += Number(l.sqlPassed) || 0;
+        pctSum += calcLessonPct(l);
+      }
+
+      const avgPct = targetKeys.length ? Math.round(pctSum / targetKeys.length) : 0;
+      return { lessonKeys: keys, totalXp, totalSql, avgPct };
+    }
+
+    function populateFilters() {
+      const selCls = document.getElementById("filterClass");
+      const currentCls = selCls.value || "ALL";
+      selCls.innerHTML = `<option value="ALL">Tất cả (11A1 – 11A8)</option>` +
+        CLASSES.map(c => `<option value="${c}">${c}</option>`).join("");
+      selCls.value = CLASSES.includes(currentCls) ? currentCls : "ALL";
+
+      const lessonSet = new Set(["15", "16", "17"]);
+      Object.values(db).forEach(st => {
+        Object.keys((st && st.lessons) || {}).forEach(k => lessonSet.add(String(k)));
+      });
+      const sortedLessons = Array.from(lessonSet).sort((a, b) => Number(a) - Number(b));
+      const selLes = document.getElementById("filterLesson");
+      const currentLes = selLes.value || "ALL";
+      selLes.innerHTML = `<option value="ALL">📌 Tổng hợp tất cả (${sortedLessons.length} bài)</option>` +
+        sortedLessons.map(k => `<option value="${k}">Bài ${k}</option>`).join("");
+      selLes.value = (currentLes === "ALL" || lessonSet.has(currentLes)) ? currentLes : "ALL";
+    }
+
+    function renderClassGrid(lessonFilter) {
+      const grid = document.getElementById("classGrid");
+      const activeCls = document.getElementById("filterClass").value;
+      const students = Object.values(db);
+
+      grid.innerHTML = CLASSES.map(cls => {
+        const list = students.filter(s => String(s.cls || "").trim().toUpperCase() === cls);
+        let done = 0, sumPct = 0, sumXp = 0, sumSql = 0;
+        list.forEach(s => {
+          const st = computeStudentStats(s, lessonFilter);
+          if (st.avgPct === 100) done++;
+          sumPct += st.avgPct;
+          sumXp += st.totalXp;
+          sumSql += st.totalSql;
+        });
+        const avg = list.length ? Math.round(sumPct / list.length) : 0;
+        const selected = activeCls === cls ? "ring-2 ring-blue-600 bg-blue-50/60" : "bg-slate-50 hover:bg-slate-100";
+
+        return `
+          <button type="button" data-cls="${cls}" class="class-card text-left border border-slate-200 rounded-xl p-2.5 transition ${selected}">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-900">${cls}</span>
+              <span class="text-xs font-semibold text-blue-600">${list.length} HS</span>
+            </div>
+            <div class="text-[11px] text-slate-600 mt-1">HT 100%: <b>${done}</b> • TB: <b>${avg}%</b></div>
+            <div class="text-[11px] text-slate-500">XP: ${sumXp} • SQL: ${sumSql}</div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".class-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sel = document.getElementById("filterClass");
+          sel.value = (sel.value === btn.dataset.cls) ? "ALL" : btn.dataset.cls;
+          render();
+        });
+      });
+    }
+
+    function render() {
+      populateFilters();
+      const clsFilter = document.getElementById("filterClass").value;
+      const lessonFilter = document.getElementById("filterLesson").value;
+      const statusFilter = document.getElementById("filterStatus").value;
+      const query = document.getElementById("searchName").value.trim().toLowerCase();
+
+      renderClassGrid(lessonFilter);
+
+      const rows = Object.entries(db)
+        .map(([key, s]) => ({ key, ...s, stats: computeStudentStats(s, lessonFilter) }))
+        .filter(item => {
+          if (clsFilter !== "ALL" && String(item.cls || "").trim().toUpperCase() !== clsFilter) return false;
+          if (query && !String(item.name || "").toLowerCase().includes(query)) return false;
+          if (statusFilter === "DONE" && item.stats.avgPct < 100) return false;
+          if (statusFilter === "IN_PROGRESS" && (item.stats.avgPct === 0 || item.stats.avgPct >= 100)) return false;
+          if (statusFilter === "NOT_STARTED" && item.stats.avgPct > 0) return false;
+          return true;
+        })
+        .sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || String(a.name).localeCompare(String(b.name), "vi"));
+
+      const total = rows.length;
+      const done = rows.filter(r => r.stats.avgPct === 100).length;
+      const avg = total ? Math.round(rows.reduce((acc, r) => acc + r.stats.avgPct, 0) / total) : 0;
+      const sumXp = rows.reduce((acc, r) => acc + r.stats.totalXp, 0);
+      const sumSql = rows.reduce((acc, r) => acc + r.stats.totalSql, 0);
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiDone").textContent = done;
+      document.getElementById("kpiActive").textContent = total - done;
+      document.getElementById("kpiAvg").textContent = avg + "%";
+      document.getElementById("kpiXp").textContent = sumXp;
+      document.getElementById("kpiSql").textContent = sumSql;
+
+      const tbody = document.getElementById("studentTbody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Không có dữ liệu học sinh phù hợp bộ lọc.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const badge = r.stats.avgPct === 100
+          ? "bg-emerald-100 text-emerald-700"
+          : (r.stats.avgPct > 0 ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-500");
+        const lessonSummary = r.stats.lessonKeys.length
+          ? r.stats.lessonKeys.map(k => `B${k}:${calcLessonPct(r.lessons[k])}%`).join(" · ")
+          : "Chưa có bài";
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-semibold text-blue-700">${r.cls || ""}</td>
+            <td class="py-3 px-4 font-medium text-slate-900">${r.name || ""}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${lessonSummary}</td>
+            <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${r.stats.avgPct}%</span></td>
+            <td class="py-3 px-4 font-semibold text-indigo-600">${r.stats.totalXp}</td>
+            <td class="py-3 px-4 font-semibold text-teal-600">${r.stats.totalSql}</td>
+            <td class="py-3 px-4 text-xs text-slate-500">${r.lastActive || ""}</td>
+            <td class="py-3 px-4 text-right">
+              <button type="button" data-key="${r.key}" class="btn-detail text-blue-600 hover:underline font-semibold text-xs">Chi tiết</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".btn-detail").forEach(btn => {
+        btn.addEventListener("click", () => openDetailModal(btn.dataset.key));
+      });
+    }
+
+    function openDetailModal(key) {
+      const student = db[key];
+      if (!student) return;
+      activeStudentKey = key;
+
+      const stats = computeStudentStats(student, "ALL");
+      document.getElementById("modalTitle").textContent = `${student.name} – ${student.cls}`;
+      document.getElementById("modalSub").textContent =
+        `Lần học gần nhất: ${student.lastActive || "—"} • TB: ${stats.avgPct}% • Tổng XP: ${stats.totalXp} • Tổng SQL: ${stats.totalSql}`;
+
+      const keys = stats.lessonKeys;
+      const body = document.getElementById("modalBody");
+      if (!keys.length) {
+        body.innerHTML = `<p class="text-slate-500">Học sinh chưa có dữ liệu chi tiết từng bài.</p>`;
+      } else {
+        body.innerHTML = `
+          <table class="w-full text-left border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-100 text-xs text-slate-600">
+              <tr>
+                <th class="p-2.5">Bài</th>
+                <th class="p-2.5">Tab 1</th>
+                <th class="p-2.5">Tab 2</th>
+                <th class="p-2.5">Tab 3</th>
+                <th class="p-2.5">Tab 4</th>
+                <th class="p-2.5">Hoàn thành</th>
+                <th class="p-2.5">XP</th>
+                <th class="p-2.5">SQL</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y text-xs">
+              ${keys.map(k => {
+                const l = student.lessons[k] || {};
+                const tick = v => v ? `<span class="text-emerald-600 font-bold">✓</span>` : `<span class="text-slate-300">—</span>`;
+                return `
+                  <tr>
+                    <td class="p-2.5 font-semibold">Bài ${k}</td>
+                    <td class="p-2.5">${tick(l.tab1)}</td>
+                    <td class="p-2.5">${tick(l.tab2)}</td>
+                    <td class="p-2.5">${tick(l.tab3)}</td>
+                    <td class="p-2.5">${tick(l.tab4)}</td>
+                    <td class="p-2.5 font-semibold">${calcLessonPct(l)}%</td>
+                    <td class="p-2.5 text-indigo-600 font-semibold">${Number(l.xp) || 0}</td>
+                    <td class="p-2.5 text-teal-600 font-semibold">${Number(l.sqlPassed) || 0}</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const modal = document.getElementById("detailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function exportCsv(entries, filename) {
+      const lines = [["Lop", "HoTen", "Bai", "Tab1", "Tab2", "Tab3", "Tab4", "XP", "SQL", "LanHocGanNhat"]];
+      entries.forEach(s => {
+        const lessons = s.lessons || {};
+        const ks = Object.keys(lessons);
+        if (!ks.length) {
+          lines.push([s.cls, s.name, "", "", "", "", "", 0, 0, s.lastActive || ""]);
         } else {
-          document.getElementById("errMsg").classList.remove("hidden");
+          ks.forEach(k => {
+            const l = lessons[k] || {};
+            lines.push([
+              s.cls, s.name, "Bai " + k,
+              l.tab1 ? "X" : "", l.tab2 ? "X" : "", l.tab3 ? "X" : "", l.tab4 ? "X" : "",
+              Number(l.xp) || 0, Number(l.sqlPassed) || 0, s.lastActive || ""
+            ]);
+          });
         }
-      } catch {
-        if (rawPass === GV_DEFAULT_PASS) {
-          sessionStorage.setItem(SESSION_KEY_TEACHER, "1");
-          initDashboard();
-        } else {
-          document.getElementById("errMsg").classList.remove("hidden");
+      });
+      const csv = "\uFEFF" + lines.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function syncFromCloud() {
+      const url = sanitizeGasUrl(document.getElementById("cloudUrlInput").value) || getCloudUrl();
+      const statusEl = document.getElementById("statusMsg");
+      if (!url) {
+        statusEl.textContent = "Vui lòng nhập URL Google Apps Script Web App (/exec).";
+        statusEl.className = "text-xs text-rose-600";
+        return;
+      }
+
+      const cbName = "__gasCb_" + Date.now();
+      const script = document.createElement("script");
+      const timer = setTimeout(() => {
+        cleanup();
+        statusEl.textContent = "Lỗi kết nối Cloud (JSONP timeout/failed). Kiểm tra lại quyền Web App (Tôi / Bất kỳ ai).";
+        statusEl.className = "text-xs text-rose-600";
+      }, 12000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        script.remove();
+      }
+
+      window[cbName] = function(payload) {
+        cleanup();
+        if (!payload || payload.status === "error") {
+          statusEl.textContent = "Lỗi từ Apps Script: " + ((payload && payload.message) || "Không rõ");
+          statusEl.className = "text-xs text-rose-600";
+          return;
         }
+        const nextDb = {};
+        Object.entries(payload).forEach(([k, val]) => {
+          if (val && val.cls && val.name) {
+            nextDb[normalizeKey(val.cls, val.name)] = val;
+          }
+        });
+        db = nextDb;
+        saveLocalDb();
+        render();
+        const count = Object.keys(db).length;
+        statusEl.textContent = `Đã đồng bộ ${count} học sinh từ Google Sheets lúc ${new Date().toLocaleTimeString("vi-VN")}.`;
+        statusEl.className = "text-xs text-emerald-700 font-medium";
+      };
+
+      script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cbName;
+      script.onerror = () => {
+        cleanup();
+        statusEl.textContent = "Lỗi kết nối Cloud (JSONP load failed).";
+        statusEl.className = "text-xs text-rose-600";
+      };
+      document.body.appendChild(script);
+    }
+
+    // Events
+    ["filterClass", "filterLesson", "filterStatus", "searchName"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    document.getElementById("btnSaveUrl").addEventListener("click", () => {
+      const clean = sanitizeGasUrl(document.getElementById("cloudUrlInput").value);
+      document.getElementById("cloudUrlInput").value = clean;
+      localStorage.setItem(URL_KEY, clean);
+      document.getElementById("btnOpenExec").href = clean || "#";
+      const statusEl = document.getElementById("statusMsg");
+      statusEl.textContent = clean ? "Đã lưu URL Web App." : "Đã xóa URL Web App.";
+      statusEl.className = "text-xs text-blue-700";
+    });
+
+    document.getElementById("btnSync").addEventListener("click", syncFromCloud);
+    document.getElementById("btnClearLocal").addEventListener("click", () => {
+      if (confirm("Xóa toàn bộ dữ liệu tạm trong trình duyệt?")) {
+        db = {};
+        saveLocalDb();
+        render();
       }
     });
 
-    function logoutGV() {
-      sessionStorage.removeItem(SESSION_KEY_TEACHER);
-      location.reload();
-    }
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      exportCsv(Object.values(db), "thong_ke_tin11.csv");
+    });
 
-    async function loadLessonsConfig() {
-      try {
-        const res = await fetch("lessons.json", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          const arr = Array.isArray(data) ? data : (data.published || []);
-          if (arr.length) publishedLessons = arr.map(Number).sort((a, b) => a - b);
-        }
-      } catch {}
+    document.getElementById("btnExportStudentCsv").addEventListener("click", () => {
+      if (!activeStudentKey || !db[activeStudentKey]) return;
+      const st = db[activeStudentKey];
+      exportCsv([st], `chi_tiet_${normalizeKey(st.cls, st.name)}.csv`);
+    });
 
-      const sel = document.getElementById("filterLesson");
-      sel.innerHTML = `<option value="all">📌 Tổng hợp tất cả (${publishedLessons.length} bài đã mở)</option>` +
-        publishedLessons.map(n => `<option value="${n}">Bài ${n}${lessonTitles[n] ? '. ' + lessonTitles[n] : ''}</option>`).join("");
-    }
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      const modal = document.getElementById("detailModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
 
-    async function initDashboard() {
-      document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("dashboardScreen").classList.remove("hidden");
-      const savedUrl = localStorage.getItem(STORAGE_KEY_CLOUD) || DEFAULT_CLOUD_URL;
-      document.getElementById("cloudUrlInput").value = savedUrl;
-      await loadLessonsConfig();
-      renderTable();
-      if (savedUrl) syncCloud();
-    }
-
-    function saveUrl() {
-      const u = document.getElementById("cloudUrlInput").value.trim();
-      localStorage.setItem(STORAGE_KEY_CLOUD, u);
-      showToast(u ? "Đã lưu URL đồng bộ!" : "Đã xóa URL.");
-    }
-
-    function openWebAppInTab() {
-      const u = (document.getElementById("cloudUrlInput").value.trim() || DEFAULT_CLOUD_URL);
-      if (u && u.startsWith("http")) window.open(u, "_blank", "noopener,noreferrer");
-    }
-
-    function parseJsonp(url) {
-      return new Promise((resolve, reject) => {
-        const cbName = "__tin11_gv_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-        const script = document.createElement("script");
-        const sep = url.includes("?") ? "&" : "?";
-        const timer = setTimeout(() => { cleanup(); reject(new Error("JSONP timeout")); }, 12000);
-        function cleanup() { clearTimeout(timer); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
-        window[cbName] = (data) => { cleanup(); resolve(data); };
-        script.onerror = () => { cleanup(); reject(new Error("JSONP load failed")); };
-        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
-        document.body.appendChild(script);
-      });
-    }
-
-    async function syncCloud() {
-      const url = (document.getElementById("cloudUrlInput").value.trim() || DEFAULT_CLOUD_URL);
-      if (!url || !url.startsWith("http")) {
-        showToast("Vui lòng nhập đúng URL Google Apps Script!");
-        return;
-      }
-      const btn = document.getElementById("btnSync");
-      const statusEl = document.getElementById("cloudStatusText");
-      btn.textContent = "⏳ Đang tải...";
-      btn.disabled = true;
-
-      let data = null;
-      try {
-        data = await parseJsonp(url);
-      } catch (jsonpErr) {
-        const errReason = jsonpErr?.message || "JSONP failed";
-        statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi kết nối Cloud (${errReason}):</span> Vui lòng mở Google Apps Script → <strong>Triển khai → Quản lý triển khai → Sửa (bút chì) → Phiên bản mới → Triển khai</strong> (quyền: <strong>Tôi / Bất kỳ ai</strong>).`;
-        showToast("Chưa kết nối được Google Sheets! Kiểm tra lại Phiên bản mới trên Apps Script.");
-        btn.textContent = "↻ Đồng bộ Cloud";
-        btn.disabled = false;
-        return;
-      }
-
-      if (data && data.status === "error") {
-        statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Apps Script báo lỗi:</span> ${data.message || "Unknown error"}`;
-        showToast("Apps Script trả về lỗi!");
-      } else if (data && typeof data === "object" && !Array.isArray(data)) {
-        const cleanData = {};
-        for (const [k, v] of Object.entries(data)) {
-          if (v && typeof v === "object" && v.cls && v.name) {
-            const stdKey = normalizeKey(v.cls, v.name);
-            cleanData[stdKey] = Object.assign({}, v, { key: stdKey });
-          }
-        }
-        saveDB(cleanData);
-        renderTable();
-        const nowStr = new Date().toLocaleTimeString("vi-VN");
-        statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Đã đồng bộ ${Object.keys(cleanData).length} học sinh</span> lúc ${nowStr}.`;
-        showToast(`Đã đồng bộ ${Object.keys(cleanData).length} học sinh từ Google Sheets!`);
-      } else {
-        showToast("Dữ liệu trả về không đúng định dạng!");
-      }
-
-      btn.textContent = "↻ Đồng bộ Cloud";
-      btn.disabled = false;
-    }
-
-    function getLessonPercent(rec) {
-      if (!rec) return 0;
-      let done = 0;
-      if (rec.tab1) done++; if (rec.tab2) done++; if (rec.tab3) done++; if (rec.tab4) done++;
-      return Math.round((done / 4) * 100);
-    }
-
-    function renderTable() {
-      const clsFilter = document.getElementById("filterClass").value;
-      const lessonFilter = document.getElementById("filterLesson").value;
-      const q = normalizeText(document.getElementById("searchStudent").value.trim());
-
-      const db = getDB();
-      const list = Object.values(db).filter(s => {
-        if (!s || !s.cls || !s.name) return false;
-        if (clsFilter !== "all" && s.cls !== clsFilter) return false;
-        if (q && !normalizeText(s.name).includes(q)) return false;
-        return true;
-      }).sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name, "vi"));
-
-      const head = document.getElementById("tableHead");
-      const body = document.getElementById("tableBody");
-      let doneCount = 0, doingCount = 0, sumPct = 0;
-
-      if (lessonFilter === "all") {
-        head.innerHTML = `<th class="py-3 px-4 font-bold">Lớp</th><th class="py-3 px-4 font-bold">Họ và tên</th>` +
-          publishedLessons.map(n => `<th class="py-3 px-3 font-bold text-center">Bài ${n}</th>`).join("") +
-          `<th class="py-3 px-4 font-bold text-center">TB</th><th class="py-3 px-4 font-bold">Lần học gần nhất</th>`;
-
-        body.innerHTML = list.length === 0
-          ? `<tr><td colspan="${publishedLessons.length + 4}" class="py-10 text-center text-slate-400">Chưa có dữ liệu học sinh phù hợp.</td></tr>`
-          : list.map(s => {
-              let sum = 0;
-              const cells = publishedLessons.map(n => {
-                const p = getLessonPercent(s.lessons?.[String(n)]);
-                sum += p;
-                if (p === 100) return `<td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">100% ✓</span></td>`;
-                if (p > 0) return `<td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">${p}%</span></td>`;
-                return `<td class="py-3 px-3 text-center text-slate-300 text-xs">Chưa</td>`;
-              }).join("");
-              const avg = publishedLessons.length ? Math.round(sum / publishedLessons.length) : 0;
-              sumPct += avg;
-              if (avg === 100) doneCount++; else doingCount++;
-              return `<tr class="hover:bg-slate-50">
-                <td class="py-3 px-4 font-bold text-blue-700">${s.cls}</td>
-                <td class="py-3 px-4 font-semibold text-slate-900">${s.name}</td>
-                ${cells}
-                <td class="py-3 px-4 text-center font-bold">${avg}%</td>
-                <td class="py-3 px-4 text-slate-500 text-xs">${s.lastActive || ""}</td>
-              </tr>`;
-            }).join("");
-      } else {
-        head.innerHTML = `<th class="py-3 px-3 font-bold">Lớp</th><th class="py-3 px-3 font-bold">Họ và tên</th><th class="py-3 px-2 font-bold text-center">01 Khởi động</th><th class="py-3 px-2 font-bold text-center">02 Khám phá</th><th class="py-3 px-2 font-bold text-center">03 Rubik 3D</th><th class="py-3 px-2 font-bold text-center">04 Vận dụng</th><th class="py-3 px-3 font-bold text-center">XP / SQL</th><th class="py-3 px-3 font-bold text-center">Trạng thái</th>`;
-        body.innerHTML = list.length === 0
-          ? `<tr><td colspan="8" class="py-10 text-center text-slate-400">Chưa có dữ liệu học sinh phù hợp.</td></tr>`
-          : list.map(s => {
-              const r = s.lessons?.[lessonFilter] || {};
-              const pct = getLessonPercent(r);
-              sumPct += pct;
-              if (pct === 100) doneCount++; else doingCount++;
-              const ic = ok => ok ? `<span class="text-emerald-600 font-extrabold">✓ Xong</span>` : `<span class="text-slate-300">Chưa</span>`;
-              const st = pct === 100 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">Hoàn thành</span>` : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">Chưa xong (${pct}%)</span>`;
-              return `<tr class="hover:bg-slate-50">
-                <td class="py-3 px-3 font-bold text-blue-700">${s.cls}</td>
-                <td class="py-3 px-3 font-semibold text-slate-900">${s.name}</td>
-                <td class="py-3 px-2 text-center text-xs">${ic(r.tab1)}</td>
-                <td class="py-3 px-2 text-center text-xs">${ic(r.tab2)}</td>
-                <td class="py-3 px-2 text-center text-xs">${ic(r.tab3)}</td>
-                <td class="py-3 px-2 text-center text-xs">${ic(r.tab4)}</td>
-                <td class="py-3 px-3 text-center text-xs font-mono">${r.xp || 0} XP / ${r.sqlPassed || 0}/4</td>
-                <td class="py-3 px-3 text-center">${st}</td>
-              </tr>`;
-            }).join("");
-      }
-
-      document.getElementById("kpiTotal").textContent = list.length;
-      document.getElementById("kpiDone").textContent = doneCount;
-      document.getElementById("kpiDoing").textContent = doingCount;
-      document.getElementById("kpiAvg").textContent = list.length ? `${Math.round(sumPct / list.length)}%` : "0%";
-    }
-
-    function exportCSV() {
-      const rows = Object.values(getDB()).filter(s => s && s.cls && s.name);
-      if (!rows.length) { showToast("Chưa có dữ liệu để xuất!"); return; }
-      const headers = ["Lop", "HoTen", "LanHocGanNhat"];
-      publishedLessons.forEach(n => headers.push(`Bai${n}_Tab1`, `Bai${n}_Tab2`, `Bai${n}_Tab3`, `Bai${n}_Tab4`, `Bai${n}_XP`, `Bai${n}_SQL`));
-      const lines = ["\uFEFF" + headers.join(",")];
-      rows.forEach(s => {
-        const vals = [s.cls, `"${s.name.replace(/"/g, '""')}"`, `"${s.lastActive || ""}"`];
-        publishedLessons.forEach(n => {
-          const b = s.lessons?.[String(n)] || {};
-          vals.push(b.tab1 ? 1 : 0, b.tab2 ? 1 : 0, b.tab3 ? 1 : 0, b.tab4 ? 1 : 0, b.xp || 0, b.sqlPassed || 0);
-        });
-        lines.push(vals.join(","));
-      });
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `thong_ke_tin11_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-    }
-
-    function clearLocalCache() {
-      if (confirm("Xóa dữ liệu tạm trên trình duyệt này? (Dữ liệu trên Google Sheets vẫn được giữ nguyên)")) {
-        localStorage.removeItem(STORAGE_KEY_DB);
-        renderTable();
-        showToast("Đã xóa bộ nhớ tạm!");
-      }
-    }
-
-    if (sessionStorage.getItem(SESSION_KEY_TEACHER) === "1") {
-      initDashboard();
-    }
+    // Init
+    loadLocalDb();
+    const initUrl = getCloudUrl();
+    document.getElementById("cloudUrlInput").value = initUrl;
+    document.getElementById("btnOpenExec").href = initUrl || "#";
+    render();
   </script>
 </body>
 </html>
