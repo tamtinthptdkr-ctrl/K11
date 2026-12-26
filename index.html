@@ -308,6 +308,10 @@
     const STORAGE_KEY_STUDENT = "tin11_current_student";
     const STORAGE_KEY_DB = "tin11_progress_db_v1";
     const STORAGE_KEY_CLOUD = "tin11_cloud_sheet_url";
+    if (!localStorage.getItem(STORAGE_KEY_CLOUD)) {
+  localStorage.setItem(STORAGE_KEY_CLOUD, "https://google.com");
+}
+
     const DEFAULT_CLOUD_URL = "https://google.com";
     const SESSION_KEY_TEACHER = "tin11_teacher_authenticated";
 
