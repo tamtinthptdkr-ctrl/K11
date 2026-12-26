@@ -6,6 +6,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
+  <!-- Tránh lỗi 404 favicon.ico trên GitHub Pages -->
+  <link rel="icon" href="data:,">
   <title>Tin học 11 – Kết nối tri thức | Thư viện bài học tương tác</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +53,7 @@
         </button>
         <div class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-xs border border-emerald-100">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="publishedCountBadge">Đang quét bài...</span>
+          <span id="publishedCountBadge">Đang tải danh sách...</span>
         </div>
       </div>
     </div>
@@ -84,11 +86,11 @@
           <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 space-y-4 shadow-lg">
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider">Mới cập nhật</span>
-              <span id="featuredTopicBadge" class="text-xs font-semibold text-blue-100">Tự động nhận diện</span>
+              <span id="featuredTopicBadge" class="text-xs font-semibold text-blue-100">Đồng bộ lessons.json</span>
             </div>
             <div class="space-y-2">
               <h2 id="featuredTitle" class="text-xl sm:text-2xl font-bold text-white leading-snug">Bài 17. Quản trị cơ sở dữ liệu trên máy tính</h2>
-              <p id="featuredDesc" class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">Hệ thống tự động mở khóa bài học mới ngay khi giáo viên tải tệp HTML lên GitHub.</p>
+              <p id="featuredDesc" class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">Cập nhật danh sách bài học trong lessons.json để mở khóa ngay mà không gây lỗi 404.</p>
             </div>
             <div id="featuredQuickLinks" class="pt-2 flex gap-2.5 flex-wrap"></div>
           </div>
@@ -114,16 +116,20 @@
     </section>
   </main>
 
-  <!-- MODAL 1: ĐĂNG NHẬP HỌC SINH -->
+  <!-- MODAL 1: ĐĂNG NHẬP HỌC SINH (CÓ NÚT VÀO CHẾ ĐỘ GIÁO VIÊN TRỰC TIẾP) -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl shrink-0">🎓</div>
-        <div>
-          <h3 class="text-xl font-extrabold text-slate-900">Đăng nhập vào học</h3>
-          <p class="text-xs text-slate-500">Ghi rõ Họ tên và chọn đúng Lớp để lưu tiến độ</p>
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl shrink-0">🎓</div>
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">Đăng nhập vào học</h3>
+            <p class="text-xs text-slate-500">Ghi rõ Họ tên và chọn đúng Lớp để lưu tiến độ</p>
+          </div>
         </div>
+        <button type="button" onclick="closeLoginModal()" aria-label="Đóng" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold flex items-center justify-center">✕</button>
       </div>
+
       <form id="studentLoginForm" class="space-y-4">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Họ và tên học sinh *</label>
@@ -140,9 +146,13 @@
             <option value="11A7">11A7</option><option value="11A8">11A8</option>
           </select>
         </div>
-        <div class="pt-1 flex items-center justify-end gap-2.5">
-          <button id="loginCloseBtn" type="button" onclick="closeLoginModal()" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Đóng</button>
-          <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">Vào học ngay →</button>
+        <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <button type="button" onclick="switchToTeacherFromLogin()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+            🔒 Đăng nhập GV
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
+            Vào học ngay →
+          </button>
         </div>
       </form>
     </div>
@@ -155,7 +165,7 @@
         <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl">🔐</div>
         <div>
           <h3 class="text-lg font-extrabold text-slate-900">Xác thực Giáo viên</h3>
-          <p class="text-xs text-slate-500">Mật khẩu được bảo vệ bằng mã băm SHA-256</p>
+          <p class="text-xs text-slate-500">Không cần đăng nhập vai trò học sinh</p>
         </div>
       </div>
       <form id="teacherAuthForm" class="space-y-3.5">
@@ -179,7 +189,7 @@
       <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 class="text-base sm:text-lg font-extrabold">📊 Bảng Thống Kê Học Tập – Tin học 11 (11A1 → 11A8)</h3>
-          <p class="text-xs text-slate-300">Tự động cập nhật danh sách bài học đã xuất bản trên GitHub</p>
+          <p class="text-xs text-slate-300">Tự động cập nhật danh sách bài học đã xuất bản</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">⬇ Xuất file CSV</button>
@@ -247,6 +257,18 @@
     </div>
   </div>
 
+  <!-- MODAL XÁC NHẬN XÓA DỮ LIỆU (KHÔNG DÙNG confirm()) -->
+  <div id="confirmClearModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">Xác nhận xóa dữ liệu</h3>
+      <p class="text-sm text-slate-600">Thầy/cô có chắc muốn xóa toàn bộ dữ liệu tiến độ học sinh đang lưu trên trình duyệt này?</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeConfirmClearModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Hủy</button>
+        <button type="button" onclick="confirmClearLocalData()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold">Xóa ngay</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Info Modal -->
   <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-4">
@@ -255,7 +277,7 @@
         <div id="modalTopic" class="text-xs font-bold uppercase tracking-wider text-blue-600">Chủ đề</div>
         <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Tên bài học</h3>
       </div>
-      <p class="text-sm text-slate-600 leading-relaxed">Bài học tương tác này chưa có tệp HTML trên GitHub. Khi bạn tải tệp <code>Bai X tin 11.html</code> lên repo, trang chủ sẽ tự động mở khóa!</p>
+      <p class="text-sm text-slate-600 leading-relaxed">Bài học tương tác này chưa có trong <code>lessons.json</code>. Khi tải tệp <code>Bai X tin 11.html</code> lên repo và thêm số <code>X</code> vào <code>lessons.json</code>, trang chủ sẽ mở khóa tự động.</p>
       <div class="pt-2 flex justify-end gap-2.5">
         <button id="closeModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Đóng lại</button>
       </div>
@@ -270,7 +292,7 @@
   <footer class="border-t border-slate-200 bg-white mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <div class="font-semibold text-slate-700">Tin học 11 – Kết nối tri thức với cuộc sống</div>
-      <div>Tự động nhận diện bài học mới • 11A1 → 11A8 • Xuất CSV</div>
+      <div>Tự động nhận diện qua lessons.json • 11A1 → 11A8 • Xuất CSV</div>
     </div>
   </footer>
 
@@ -280,9 +302,12 @@
     const STORAGE_KEY_DB = "tin11_progress_db_v1";
     const STORAGE_KEY_CLOUD = "tin11_cloud_sheet_url";
     const SESSION_KEY_TEACHER = "tin11_teacher_authenticated";
-    function isTeacherAuthenticated() { return sessionStorage.getItem(SESSION_KEY_TEACHER) === "1"; }
 
-    let publishedLessons = [16, 17]; // Mặc định, sẽ được cập nhật tự động khi quét file trên GitHub
+    function isTeacherAuthenticated() {
+      return sessionStorage.getItem(SESSION_KEY_TEACHER) === "1";
+    }
+
+    let publishedLessons = [16, 17];
 
     const topics = [
       { id: 'all', label: 'Tất cả', icon: '📚' },
@@ -331,25 +356,34 @@
 
     let activeTopic = 'all', searchQuery = '';
 
-    // TỰ ĐỘNG QUÉT CÁC TỆP "Bai X tin 11.html" ĐÃ ĐƯA LÊN GITHUB
-    async function autoDiscoverLessons() {
-      const checkPromises = lessons.map(async (l) => {
-        if (l.ready) return;
-        const candidate = `Bai ${l.num} tin 11.html`;
-        try {
-          const res = await fetch(candidate, { method: 'HEAD', cache: 'no-store' });
-          if (res.ok) {
-            l.ready = true;
-            l.link = candidate;
+    // Đọc danh sách bài đã mở từ lessons.json (không gửi HEAD dò 31 bài để tránh 404 trong Console)
+    async function loadPublishedLessons() {
+      let nums = [16, 17];
+      try {
+        const res = await fetch('lessons.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            nums = data.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 31);
+          } else if (data && Array.isArray(data.published)) {
+            nums = data.published.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 31);
           }
-        } catch {}
-      });
-      await Promise.all(checkPromises);
+        }
+      } catch {
+        // Fallback giữ mặc định [16, 17] nếu chưa có lessons.json
+      }
 
-      publishedLessons = lessons.filter(l => l.ready).map(l => l.num).sort((a, b) => a - b);
+      const setNums = new Set(nums);
+      lessons.forEach(l => {
+        if (setNums.has(l.num)) {
+          l.ready = true;
+          l.link = `Bai ${l.num} tin 11.html`;
+        }
+      });
+
+      publishedLessons = Array.from(setNums).sort((a, b) => a - b);
       document.getElementById('publishedCountBadge').textContent = `${publishedLessons.length}/${lessons.length} bài đã mở`;
 
-      // Cập nhật card nổi bật & nút nhanh
       if (publishedLessons.length > 0) {
         const latestNum = publishedLessons[publishedLessons.length - 1];
         const latest = lessons.find(l => l.num === latestNum);
@@ -367,7 +401,6 @@
         }).join('');
       }
 
-      // Cập nhật dropdown trong bảng thống kê GV
       const gvSel = document.getElementById('gvFilterLesson');
       if (gvSel) {
         gvSel.innerHTML = `<option value="all">📌 Tổng hợp tất cả (${publishedLessons.length} bài đã mở)</option>` +
@@ -410,26 +443,40 @@
       const stu = getCurrentStudent();
       txt.textContent = stu ? `👤 ${stu.name} (${stu.cls})` : '👤 Đăng nhập học sinh';
     }
+
     function logoutTeacherMode() {
       sessionStorage.removeItem(SESSION_KEY_TEACHER);
       updateStudentBadge();
+      renderLessons();
       showToast('Đã thoát chế độ Giáo viên.');
-      if (!isTeacherAuthenticated() && !getCurrentStudent()) openLoginModal();
+      if (!getCurrentStudent()) openLoginModal();
     }
+
     function openLoginModal() {
-      const stu = getCurrentStudent(), closeBtn = document.getElementById('loginCloseBtn');
-      if (stu) { document.getElementById('loginFullName').value = stu.name; document.getElementById('loginClass').value = stu.cls; closeBtn.classList.remove('hidden'); }
-      else closeBtn.classList.add('hidden');
-      const m = document.getElementById('loginModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      const stu = getCurrentStudent();
+      if (stu) {
+        document.getElementById('loginFullName').value = stu.name;
+        document.getElementById('loginClass').value = stu.cls;
+      }
+      const m = document.getElementById('loginModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
     }
+
     function closeLoginModal() {
-      if (!getCurrentStudent()) { showToast('Em cần nhập Họ tên và chọn Lớp để vào học!'); return; }
-      const m = document.getElementById('loginModal'); m.classList.add('hidden'); m.classList.remove('flex');
+      const m = document.getElementById('loginModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
     }
+
+    function switchToTeacherFromLogin() {
+      closeLoginModal();
+      openTeacherAuthModal();
+    }
+
     document.getElementById('studentLoginForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('loginFullName').value.trim(), cls = document.getElementById('loginClass').value;
       if (!name || !cls) return;
+      sessionStorage.removeItem(SESSION_KEY_TEACHER);
       const stu = { name, cls, key: getStudentKey(name, cls), loginAt: new Date().toLocaleString('vi-VN') };
       localStorage.setItem(STORAGE_KEY_STUDENT, JSON.stringify(stu));
       const db = getDB();
@@ -439,6 +486,7 @@
       updateStudentBadge(); closeLoginModal(); renderLessons();
       showToast(`Chào mừng ${name} (${cls})!`);
     });
+
     function handleOpenLesson(url) {
       if (isTeacherAuthenticated()) { window.location.href = url; return true; }
       if (!getCurrentStudent()) { openLoginModal(); showToast('Vui lòng đăng nhập trước khi vào học!'); return false; }
@@ -452,17 +500,25 @@
       setTimeout(() => document.getElementById('teacherPassInput').focus(), 100);
     }
     function closeTeacherAuthModal() { const m = document.getElementById('teacherAuthModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
     document.getElementById('teacherAuthForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const hash = await sha256Hex(document.getElementById('teacherPassInput').value);
-      if (hash === GV_PASSWORD_HASH) {
-        sessionStorage.setItem(SESSION_KEY_TEACHER, "1");
-        updateStudentBadge();
-        closeTeacherAuthModal();
-        openTeacherDashboard();
+      try {
+        const hash = await sha256Hex(document.getElementById('teacherPassInput').value);
+        if (hash === GV_PASSWORD_HASH) {
+          sessionStorage.setItem(SESSION_KEY_TEACHER, "1");
+          updateStudentBadge();
+          renderLessons();
+          closeTeacherAuthModal();
+          openTeacherDashboard();
+        } else {
+          document.getElementById('teacherAuthError').classList.remove('hidden');
+        }
+      } catch {
+        document.getElementById('teacherAuthError').classList.remove('hidden');
       }
-      else document.getElementById('teacherAuthError').classList.remove('hidden');
     });
+
     function openTeacherDashboard() {
       document.getElementById('cloudUrlInput').value = localStorage.getItem(STORAGE_KEY_CLOUD) || '';
       renderTeacherDashboard();
@@ -533,7 +589,7 @@
       if (rows.length === 0) { showToast('Chưa có dữ liệu để xuất CSV!'); return; }
       const headers = ['Lop', 'HoTen', 'LanHocGanNhat'];
       publishedLessons.forEach(n => headers.push(`Bai${n}_Tab1`, `Bai${n}_Tab2`, `Bai${n}_Tab3`, `Bai${n}_Tab4`, `Bai${n}_XP`, `Bai${n}_SQL`));
-      const lines = ['﻿' + headers.join(',')];
+      const lines = ['\uFEFF' + headers.join(',')];
       rows.forEach(s => {
         const vals = [s.cls, `"${s.name.replace(/"/g, '""')}"`, `"${s.lastActive || ''}"`];
         publishedLessons.forEach(n => {
@@ -584,7 +640,21 @@
       try { const res = await fetch(url); const data = await res.json(); if (data && typeof data === 'object') { const db = getDB(); Object.assign(db, data); saveDB(db); renderTeacherDashboard(); showToast('Đã đồng bộ từ Cloud!'); } }
       catch { showToast('Không thể kết nối Google Sheets!'); }
     }
-    function clearAllLocalData() { if (!confirm('Xóa toàn bộ dữ liệu trên trình duyệt này?')) return; localStorage.removeItem(STORAGE_KEY_DB); renderTeacherDashboard(); showToast('Đã xóa dữ liệu.'); }
+
+    function clearAllLocalData() {
+      const m = document.getElementById('confirmClearModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeConfirmClearModal() {
+      const m = document.getElementById('confirmClearModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function confirmClearLocalData() {
+      localStorage.removeItem(STORAGE_KEY_DB);
+      closeConfirmClearModal();
+      renderTeacherDashboard();
+      showToast('Đã xóa dữ liệu.');
+    }
 
     function renderTopicFilters() {
       document.getElementById('topicFilters').innerHTML = topics.map(t => {
@@ -593,8 +663,11 @@
         return `<button type="button" onclick="selectTopic(${typeof t.id === 'string' ? `'${t.id}'` : t.id})" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${isActive ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50/50'}"><span>${t.icon}</span><span>${t.label}</span><span class="px-1.5 py-0.5 rounded-md text-[11px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">(${count})</span></button>`;
       }).join('');
     }
+
     function renderLessons() {
-      const stu = getCurrentStudent(), db = getDB(), stuRec = stu ? db[stu.key] : null;
+      const isGV = isTeacherAuthenticated();
+      const stu = isGV ? null : getCurrentStudent();
+      const db = getDB(), stuRec = stu ? db[stu.key] : null;
       const q = normalizeText(searchQuery.trim());
       const filtered = lessons.filter(l => (activeTopic === 'all' || l.topic === activeTopic) && (!q || normalizeText(`bai ${l.num} ${l.title} ${l.desc}`).includes(q)));
       document.getElementById('lessonCounter').textContent = `Hiển thị ${filtered.length}/${lessons.length} bài học`;
@@ -617,11 +690,12 @@
           </div>
           <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
             <span class="text-xs font-medium text-slate-400">${topicObj ? topicObj.label : ''}</span>
-            ${isReady ? `<span class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue-600">Học tương tác →</span>` : `<span class="text-xs font-semibold text-slate-400">Đang biên soạn</span>`}
+            ${isReady ? `<span class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue-600">${isGV ? 'Xem bài (GV) →' : 'Học tương tác →'}</span>` : `<span class="text-xs font-semibold text-slate-400">Đang biên soạn</span>`}
           </div>
         </div>`;
       }).join('');
     }
+
     function selectTopic(id) { activeTopic = id; renderTopicFilters(); renderLessons(); }
     function openLessonModal(num) {
       const l = lessons.find(x => x.num === num); if (!l) return;
@@ -638,8 +712,8 @@
     updateStudentBadge();
     renderTopicFilters();
     renderLessons();
-    autoDiscoverLessons();
-    if (!getCurrentStudent()) openLoginModal();
+    loadPublishedLessons();
+    if (!isTeacherAuthenticated() && !getCurrentStudent()) openLoginModal();
   </script>
 </body>
 </html>
