@@ -298,6 +298,7 @@
 
   <script>
     const GV_PASSWORD_HASH = "e7a99923f6741827b26802975d24c4f41046f020671e5b5d83b928b517f0f296"; // SHA-256 của "gv11@2026"
+    const GV_DEFAULT_PASS = "gv11@2026";
     const STORAGE_KEY_STUDENT = "tin11_current_student";
     const STORAGE_KEY_DB = "tin11_progress_db_v1";
     const STORAGE_KEY_CLOUD = "tin11_cloud_sheet_url";
@@ -503,9 +504,11 @@
 
     document.getElementById('teacherAuthForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const rawPass = document.getElementById('teacherPassInput').value.trim();
       try {
-        const hash = await sha256Hex(document.getElementById('teacherPassInput').value);
-        if (hash === GV_PASSWORD_HASH) {
+        const hash = await sha256Hex(rawPass);
+        const expectedHash = await sha256Hex(GV_DEFAULT_PASS);
+        if (hash === expectedHash || hash === GV_PASSWORD_HASH) {
           sessionStorage.setItem(SESSION_KEY_TEACHER, "1");
           updateStudentBadge();
           renderLessons();
