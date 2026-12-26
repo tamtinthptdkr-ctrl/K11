@@ -105,22 +105,33 @@
       lastSignature = sig;
       const cloudUrl = (localStorage.getItem(STORAGE_KEY_CLOUD) || DEFAULT_CLOUD_URL).trim();
       if (cloudUrl) {
-        clearTimeout(cloudTimer);
-        cloudTimer = setTimeout(() => {
+        const sendToCloud = () => {
+          const payload = JSON.stringify({
+            key: stu.key,
+            name: stu.name,
+            cls: stu.cls,
+            lessonNum: lessonNum,
+            progress: p,
+            lastActive: now
+          });
+          if (forceCloud && navigator.sendBeacon) {
+            navigator.sendBeacon(cloudUrl, new Blob([payload], { type: "text/plain;charset=utf-8" }));
+            return;
+          }
           fetch(cloudUrl, {
             method: "POST",
             mode: "no-cors",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              key: stu.key,
-              name: stu.name,
-              cls: stu.cls,
-              lessonNum: lessonNum,
-              progress: p,
-              lastActive: now
-            })
+            body: payload
           }).catch(() => {});
-        }, 1200);
+        };
+
+        clearTimeout(cloudTimer);
+        if (forceCloud) {
+          sendToCloud();
+        } else {
+          cloudTimer = setTimeout(sendToCloud, 1200);
+        }
       }
     }
   }
